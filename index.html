@@ -284,14 +284,15 @@ function draw() {
      ciudad se asiente sobre una plataforma y no flote sobre el fondo. */
   el("ellipse", { cx: 500, cy: 572, rx: 420, ry: 24,
                   fill: "#173f35", opacity: .16 });
-  const side = (a, b, color) => {
+  const side = (a, b, color, band) => {
     const [ax, ay] = P(a[0], a[1]), [bx, by] = P(b[0], b[1]), t = 30;
     poly([[ax, ay], [bx, by], [bx, by + t], [ax, ay + t]], shade(color, 1));
+    if (band) poly([[ax, ay], [bx, by], [bx, by + 9], [ax, ay + 9]], shade(band, 1));
     el("line", { x1: ax, y1: ay + t * .55, x2: bx, y2: by + t * .55,
                  stroke: shade(color, .78), "stroke-width": 3, opacity: .6 });
   };
-  side([-1.4, 11.6], [11.4, 11.6], "#8a6a4a");
-  side([11.4, 11.6], [10, 8.95], "#75563c");
+  side([-1.4, 11.6], [11.4, 11.6], "#8a6a4a", p.seaDeep);
+  side([11.4, 11.6], [10, 8.95], "#75563c", p.seaDeep);
   side([10, 8.95], [10, 0], "#6b4f36");
   /* Suelo, calles y mar */
   poly([P(0, 0), P(10, 0), P(10, 8.6), P(0, 8.6)], shade(p.ground, 1));
