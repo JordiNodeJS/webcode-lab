@@ -202,8 +202,8 @@ function cutout(parent, src, cx, baseY, w, ratio, flip = false, plinth = true, p
           [cx + w * .47 * pScale, baseY - w * .235 * pScale],
           [cx, baseY - w * .47 * pScale]],
          shade("#b49b72", 1), parent);
-  el("ellipse", { cx, cy: baseY - 5, rx: w * .42, ry: 7,
-                  fill: shade("#6f6249", 1), opacity: .32 }, parent);
+  el("ellipse", { cx, cy: baseY - 7, rx: w * .4, ry: 5,
+                  fill: shade("#6f6249", 1), opacity: .18 }, parent);
   const img = el("image", { x: cx - w / 2, y: baseY - h, width: w, height: h,
                             href: src, preserveAspectRatio: "xMidYMax meet" }, parent);
   if (flip) img.setAttribute("transform", `translate(${2 * cx} 0) scale(-1 1)`);
@@ -257,8 +257,8 @@ function draw() {
   const p = pal();
   const back = el("g", {}, svg), ground = el("g", {}, svg),
         city = el("g", {}, svg), front = el("g", {}, svg);
-  layers = [{ g: back, d: -5 }, { g: ground, d: -2 },
-            { g: city, d: 4 }, { g: front, d: 8 }];
+  layers = [{ g: back, d: -4 }, { g: ground, d: 0 },
+            { g: city, d: 2 }, { g: front, d: 3 }];
   L = back;
   /* Sol o luna */
   el("circle", { cx: 862, cy: p.sunY, r: mode === "noche" ? 26 : 34, fill: p.sun });
@@ -402,7 +402,7 @@ function draw() {
         const [bcx] = P(x + .66, y + .66);
         const [, bby] = P(x + 1.32, y + 1.32);
         const variant = (row + col) % 2 ? "manzana2" : "manzana";
-        cutout(g, CUTOUTS[variant], bcx, bby + 6, [88, 96, 106][row],
+        cutout(g, CUTOUTS[variant], bcx, bby + 10, [88, 96, 106][row],
                variant === "manzana" ? 379 / 512 : 401 / 512, bi % 3 === 0);
         hot(g, t, d);
         bi++;
@@ -419,7 +419,7 @@ function draw() {
       const g = el("g", {});
       const [bcx] = P(x + .57, y + .57);
       const [, bby] = P(x + 1.15, y + 1.15);
-      cutout(g, CUTOUTS[v], bcx, bby + 6, w, v === "manzana" ? 379 / 512 : 401 / 512, v === "manzana");
+      cutout(g, CUTOUTS[v], bcx, bby + 10, w, v === "manzana" ? 379 / 512 : 401 / 512, v === "manzana");
       hot(g, "Manzana del Eixample",
           "Manzanas con chaflán y patio interior verde, el invento de Cerdà que hace Barcelona inconfundible.");
     });
