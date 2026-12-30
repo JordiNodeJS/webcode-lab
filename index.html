@@ -199,8 +199,14 @@ function cutout(parent, src, cx, baseY, w, ratio) {
                   fill: shade("#8a7a5c", 1), opacity: .45 }, parent);
   const img = el("image", { x: cx - w / 2, y: baseY - h, width: w, height: h,
                             href: src, preserveAspectRatio: "xMidYMax meet" }, parent);
-  img.style.filter = mode === "noche" ? "brightness(.68) saturate(.8)"
+  img.style.filter = mode === "noche" ? "brightness(.58) saturate(.68) hue-rotate(-6deg)"
                    : mode === "atardecer" ? "brightness(.95) sepia(.22)" : "";
+  if (mode === "noche")
+    for (let i = 0; i < 12; i++) {
+      const fx = .2 + ((i * 37) % 60) / 100, fy = .38 + ((i * 53) % 48) / 100;
+      el("circle", { cx: cx - w / 2 + w * fx, cy: baseY - h + h * fy, r: 2.3,
+                     fill: "#ffca6a", opacity: .9 }, parent);
+    }
   return img;
 }
 function tree(parent, x, y, s = 1) {
@@ -250,10 +256,11 @@ function draw() {
   /* Tibidabo al fondo */
   const [tx, ty] = hill(svg, -.9, .7, 142, 92, "#5d8560", "Tibidabo",
     "La montaña que vigila la ciudad, con su templo y la torre de Collserola.");
-  el("path", { d: `M ${tx - 8} ${ty - 96} L ${tx} ${ty - 132} L ${tx + 8} ${ty - 96} Z`,
+  el("path", { d: `M ${tx - 9} ${ty - 80} L ${tx} ${ty - 118} L ${tx + 9} ${ty - 80} Z`,
                fill: shade("#e8dcc0", 1) });
-  el("line", { x1: tx + 34, y1: ty - 78, x2: tx + 34, y2: ty - 138,
-               stroke: shade("#9db3ad", 1), "stroke-width": 3 });
+  el("line", { x1: tx + 24, y1: ty - 68, x2: tx + 24, y2: ty - 112,
+               stroke: shade("#9db3ad", 1), "stroke-width": 2.6 });
+  el("circle", { cx: tx + 24, cy: ty - 114, r: 3.4, fill: shade("#9db3ad", 1) });
   label(-.9, .7, 2.9, "Tibidabo", -72, 12);
 
   /* Suelo, calles y mar */
@@ -284,7 +291,7 @@ function draw() {
   const sf = el("g", {});
   if (cutouts) {
     const [scx, sby] = P(2.3, 1.3);
-    cutout(sf, CUTOUTS.sagrada, scx, sby + 15, 168, 455 / 512);
+    cutout(sf, CUTOUTS.sagrada, scx, sby + 15, 156, 455 / 512);
   } else {
   box(sf, 1.55, .75, 1.5, 1.1, .75, "#c8a165");
   const tower = (x, y, w, h) => {
@@ -343,7 +350,7 @@ function draw() {
         const g = el("g", {});
         const [bcx] = P(x + .66, y + .66);
         const [, bby] = P(x + 1.32, y + 1.32);
-        cutout(g, CUTOUTS.manzana, bcx, bby, 132, 379 / 512);
+        cutout(g, CUTOUTS.manzana, bcx, bby, 118, 379 / 512);
         hot(g, "Manzana con recorte generado",
             "La misma manzana, pero vestida con un recorte del generador de imágenes solapado en la geometría isométrica. Compara con el botón Vector.");
         bi++;
@@ -371,7 +378,7 @@ function draw() {
   box(arc, 4.78, 7.7, 1.38, .4, .34, "#c96a48", 1.15);
   box(arc, 4.95, 7.78, 1.04, .24, .16, "#a85438", 1.49);
   hot(arc, "Arc de Triomf", "La puerta de la Exposición de 1888, camino de la Ciutadella y la playa.");
-  label(5.47, 7.9, 1.95, "Arc de Triomf");
+  label(5.47, 7.9, 1.95, "Arc de Triomf", -62, 30);
 
   /* Montjuïc */
   const [mx, my] = hill(svg, .55, 7.9, 118, 82, "#648a5e", "Montjuïc",
