@@ -202,8 +202,9 @@ function cutout(parent, src, cx, baseY, w, ratio, flip = false, plinth = true, p
           [cx + w * .47 * pScale, baseY - w * .235 * pScale],
           [cx, baseY - w * .47 * pScale]],
          shade("#b49b72", 1), parent);
-  el("ellipse", { cx, cy: baseY - 7, rx: w * .4, ry: 5,
-                  fill: shade("#6f6249", 1), opacity: .18 }, parent);
+  if (plinth)
+    el("ellipse", { cx, cy: baseY - 7, rx: w * .4, ry: 5,
+                    fill: shade("#6f6249", 1), opacity: .18 }, parent);
   const img = el("image", { x: cx - w / 2, y: baseY - h, width: w, height: h,
                             href: src, preserveAspectRatio: "xMidYMax meet" }, parent);
   if (flip) img.setAttribute("transform", `translate(${2 * cx} 0) scale(-1 1)`);
@@ -470,15 +471,13 @@ function draw() {
   /* Hotel W */
   const wh = el("g", {});
   const [wx, wy] = P(9.15, 9.55);
-  el("ellipse", { cx: wx, cy: wy + 6, rx: 52, ry: 13,
-                  fill: shade(pal().seaDeep, 1), opacity: .55 }, wh);
   if (cutouts) {
-    poly([P(8.35, 8.95, .05), P(10.05, 8.95, .05), P(10.05, 10.25, .05), P(8.35, 10.25, .05)],
+    poly([P(8.05, 8.8, .05), P(10.3, 8.8, .05), P(10.3, 10.55, .05), P(8.05, 10.55, .05)],
          shade("#cbb28a", 1), wh);
-    poly([P(8.35, 10.25, .05), P(10.05, 10.25, .05), P(10.05, 10.25, -.04), P(8.35, 10.25, -.04)],
+    poly([P(8.05, 10.55, .05), P(10.3, 10.55, .05), P(10.3, 10.55, -.06), P(8.05, 10.55, -.06)],
          shade("#a8895f", 1), wh);
-    el("ellipse", { cx: wx + 12, cy: wy + 30, rx: 62, ry: 13,
-                    fill: shade(pal().seaDeep, 1), opacity: .5 }, wh);
+    poly([P(10.3, 8.8, .05), P(10.3, 10.55, .05), P(10.3, 10.55, -.06), P(10.3, 8.8, -.06)],
+         shade("#96754e", 1), wh);
     cutout(wh, CUTOUTS.hotelw, wx, wy + 29, 100, 333 / 512, false, false);
   } else {
   poly([P(8.55, 9.15, .06), P(9.85, 9.15, .06), P(9.85, 10.05, .06), P(8.55, 10.05, .06)],
