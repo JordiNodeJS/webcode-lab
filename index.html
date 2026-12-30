@@ -258,7 +258,7 @@ function draw() {
   if (cutouts) {
     const g = el("g", {});
     const [hcx, hby] = P(-.9, .7);
-    cutout(g, CUTOUTS.tibidabo, hcx, hby + 28, 250, 495 / 317);
+    cutout(g, CUTOUTS.tibidabo, hcx, hby + 46, 262, 495 / 317);
     hot(g, "Tibidabo", "La montaña que vigila la ciudad, con su templo y la torre de Collserola.");
   }
   const [tx, ty] = cutouts ? P(-.9, .7) : hill(svg, -.9, .7, 142, 92, "#5d8560", "Tibidabo",
@@ -319,7 +319,7 @@ function draw() {
   tower(2.72, 1.2, 17, 116); tower(2.3, 1.45, 15, 94);
   }
   hot(sf, "Sagrada Família", "Las torres de Gaudí, todavía creciendo. El icono que se ve desde medio barrio.");
-  label(2.3, 1.1, 4.75, "Sagrada Família", 18, 0);
+  label(2.3, 1.1, 4.75, "Sagrada Família", 6, 0);
 
   /* Torre Glòries */
   const tg = el("g", {});
