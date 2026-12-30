@@ -252,8 +252,8 @@ function draw() {
   const p = pal();
   const back = el("g", {}, svg), ground = el("g", {}, svg),
         city = el("g", {}, svg), front = el("g", {}, svg);
-  layers = [{ g: back, d: -7 }, { g: ground, d: -2 },
-            { g: city, d: 5 }, { g: front, d: 10 }];
+  layers = [{ g: back, d: -5 }, { g: ground, d: -2 },
+            { g: city, d: 4 }, { g: front, d: 8 }];
   L = back;
   /* Sol o luna */
   el("circle", { cx: 862, cy: p.sunY, r: mode === "noche" ? 26 : 34, fill: p.sun });
