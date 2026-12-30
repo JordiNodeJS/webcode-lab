@@ -195,8 +195,8 @@ function block(parent, x, y, s, h, color, title, text) {
 }
 function cutout(parent, src, cx, baseY, w, ratio, flip = false) {
   const h = w / ratio;
-  el("ellipse", { cx, cy: baseY - 4, rx: w * .46, ry: 11,
-                  fill: shade("#8a7a5c", 1), opacity: .45 }, parent);
+  el("ellipse", { cx, cy: baseY - 3, rx: w * .47, ry: 13,
+                  fill: shade("#6f6249", 1), opacity: .55 }, parent);
   const img = el("image", { x: cx - w / 2, y: baseY - h, width: w, height: h,
                             href: src, preserveAspectRatio: "xMidYMax meet" }, parent);
   if (flip) img.setAttribute("transform", `translate(${2 * cx} 0) scale(-1 1)`);
@@ -393,14 +393,18 @@ function draw() {
   }
 
   /* Árboles y farolas del paseo */
-  for (let i = 0; i < 8; i++) { tree(svg, .7 + i * 1.3, 8.32, .95); lamp(svg, 1.35 + i * 1.3, 8.42); }
+  for (let i = 0; i < 8; i++) { if (i !== 4) tree(svg, .7 + i * 1.3, 8.32, .95); lamp(svg, 1.35 + i * 1.3, 8.42); }
   tree(svg, .55, 5.6); tree(svg, 9.55, 5.2); tree(svg, 9.55, 7.4); lamp(svg, .5, 7.2);
 
   /* Arc de Triomf */
   const arc = el("g", {});
+  poly([P(4.62, 7.5), P(6.32, 7.5), P(6.32, 8.3), P(4.62, 8.3)],
+       shade("#cbb28a", 1), arc);
+  poly([P(4.62, 8.3), P(6.32, 8.3), P(6.32, 8.3, .07), P(4.62, 8.3, .07)],
+       shade("#a8895f", 1), arc);
   if (cutouts) {
     const [acx, aby] = P(5.47, 7.9);
-    cutout(arc, CUTOUTS.arc, acx, aby + 4, 96, 404 / 512);
+    cutout(arc, CUTOUTS.arc, acx, aby + 17, 96, 404 / 512);
   } else {
   box(arc, 4.85, 7.75, .24, .3, 1.15, "#b85c3e");
   box(arc, 5.85, 7.75, .24, .3, 1.15, "#b85c3e");
@@ -408,6 +412,7 @@ function draw() {
   box(arc, 4.95, 7.78, 1.04, .24, .16, "#a85438", 1.49);
   }
   hot(arc, "Arc de Triomf", "La puerta de la Exposición de 1888, camino de la Ciutadella y la playa.");
+  tree(svg, 4.28, 8.38, .92); tree(svg, 6.68, 8.38, .92);
   label(5.47, 7.9, 1.95, "Arc de Triomf", 0, -54);
 
   /* Montjuïc */
