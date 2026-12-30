@@ -1,39 +1,399 @@
 <!doctype html>
 <html lang="es">
 <head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="robots" content="noindex, nofollow">
-  <title>webcode lab</title>
-  <style>
-    :root { color-scheme: light; }
-    * { box-sizing: border-box; }
-    body {
-      margin: 0; min-height: 100svh; display: grid; place-items: center;
-      background: #f7efe0; color: #173f35;
-      font-family: Georgia, "Times New Roman", serif; padding: 24px;
-    }
-    main { max-width: 560px; text-align: center; }
-    .awning {
-      height: 18px; margin: 0 auto 28px; width: 180px; border-radius: 0 0 90px 90px;
-      background: repeating-linear-gradient(90deg, #c65d3b 0 18px, #f7efe0 18px 36px);
-      border: 2px solid #173f35; border-top: 0;
-    }
-    h1 { font-size: clamp(2.6rem, 9vw, 4.5rem); margin: 0 0 12px; font-weight: 600; }
-    h1 span { color: #c65d3b; }
-    p { font-family: system-ui, sans-serif; font-size: 1.05rem; line-height: 1.6; margin: 0 0 24px; }
-    a {
-      font-family: system-ui, sans-serif; color: #173f35; font-weight: 600;
-      text-decoration-color: #d9a441; text-decoration-thickness: 3px; text-underline-offset: 4px;
-    }
-  </style>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>webcode lab — Barcelona isométrica</title>
+<style>
+  :root{
+    --crema:#f7efe0; --verde:#173f35; --terracota:#c65d3b; --mostaza:#d9a441;
+    --sky1:#bfe3ee; --sky2:#f7efe0; --ink:#173f35;
+  }
+  body[data-mode="atardecer"]{ --sky1:#f2b880; --sky2:#f7d9b0; }
+  body[data-mode="noche"]{ --sky1:#14273d; --sky2:#274b5e; --ink:#f7efe0; }
+  *{box-sizing:border-box}
+  body{margin:0;font-family:system-ui,sans-serif;background:var(--crema);color:var(--verde)}
+  header{
+    display:flex;flex-wrap:wrap;gap:12px 24px;align-items:end;justify-content:space-between;
+    padding:20px clamp(16px,4vw,44px) 8px;
+  }
+  .brand{font-family:Georgia,serif;font-size:1.05rem;letter-spacing:.02em}
+  .brand b{font-size:1.5rem;font-weight:600}
+  .brand span{color:var(--terracota)}
+  h1{font-family:Georgia,serif;font-weight:600;font-size:clamp(1.7rem,4.5vw,2.7rem);margin:2px 0 0}
+  .sub{margin:4px 0 0;max-width:52ch;line-height:1.45}
+  nav{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+  nav button{
+    font:inherit;font-weight:600;cursor:pointer;border:2px solid var(--verde);
+    background:transparent;color:var(--verde);border-radius:999px;padding:7px 16px;
+  }
+  nav button[aria-pressed="true"]{background:var(--verde);color:var(--crema)}
+  nav a{color:var(--verde);font-weight:600;text-decoration-color:var(--mostaza);
+    text-decoration-thickness:3px;text-underline-offset:4px;margin-left:8px}
+  main{padding:6px clamp(8px,3vw,36px) 10px}
+  .scene{position:relative;border:2px solid var(--verde);border-radius:18px;overflow:hidden;
+    background:linear-gradient(var(--sky1),var(--sky2));transition:background .6s}
+  svg{display:block;width:100%;height:auto}
+  .label{font:600 13px system-ui,sans-serif;fill:var(--ink);
+    paint-order:stroke;stroke:var(--sky2);stroke-width:3px;stroke-linejoin:round}
+  .hot{cursor:pointer}
+  .hot:hover{filter:brightness(1.08)}
+  #info{
+    position:absolute;left:14px;bottom:14px;max-width:min(340px,calc(100% - 28px));
+    background:rgba(247,239,224,.94);border:2px solid var(--verde);border-radius:14px;
+    padding:12px 16px;color:var(--verde);
+  }
+  #info h2{font-family:Georgia,serif;font-size:1.15rem;margin:0 0 4px}
+  #info p{margin:0;line-height:1.45;font-size:.95rem}
+  footer{padding:8px clamp(16px,4vw,44px) 26px;display:flex;flex-wrap:wrap;gap:6px 20px;
+    justify-content:space-between;font-size:.92rem}
+  footer a{color:var(--verde);font-weight:600}
+  @media (max-width:640px){ #info{position:static;max-width:none;border:0;border-radius:0} }
+</style>
 </head>
-<body>
-  <main>
-    <div class="awning" aria-hidden="true"></div>
-    <h1>webcode <span>lab</span></h1>
-    <p>Aquí pruebo cosas para la web de webcode antes de que lleguen a la de verdad. Si algo se rompe, se rompe aquí.</p>
-    <a href="https://webcode.es">Ir a webcode.es</a>
-  </main>
+<body data-mode="dia">
+<header>
+  <div>
+    <div class="brand"><b>webcode <span>lab</span></b> · experimento 01</div>
+    <h1>Barcelona isométrica</h1>
+    <p class="sub">La ciudad en miniatura: manzanas del Eixample con sus chaflanes, la Sagrada Família,
+    la Torre Glòries, el mar y un gato de paseo. Pasa el ratón o toca cada sitio.</p>
+  </div>
+  <nav aria-label="Hora del día">
+    <button data-set="dia" aria-pressed="true">Día</button>
+    <button data-set="atardecer" aria-pressed="false">Atardecer</button>
+    <button data-set="noche" aria-pressed="false">Noche</button>
+    <a href="https://webcode.es">webcode.es</a>
+  </nav>
+</header>
+<main>
+  <div class="scene">
+    <svg id="bcn" viewBox="0 0 1000 640" role="img"
+      aria-label="Vista isométrica ilustrada de Barcelona con el Eixample, la Sagrada Família, la Torre Glòries, Montjuïc, el Arc de Triomf, el Hotel W y el mar"></svg>
+    <div id="info" aria-live="polite">
+      <h2 id="info-title">Barcelona</h2>
+      <p id="info-text">Desde tu barrio hasta donde vendas. Toca un edificio para saber qué es.</p>
+    </div>
+  </div>
+</main>
+<footer>
+  <span>Experimento del laboratorio de webcode. Nada de esto es la web oficial.</span>
+  <a href="https://github.com/JordiNodeJS/webcode-lab">Repo en GitHub</a>
+</footer>
+<script>
+"use strict";
+const svg = document.getElementById("bcn");
+const NS = "http://www.w3.org/2000/svg";
+const OX = 500, OY = 150, UX = 34, UY = 17, UZ = 36;
+const P = (x, y, z = 0) => [OX + (x - y) * UX, OY + (x + y) * UY - z * UZ];
+const pts = a => a.map(p => p.map(n => n.toFixed(1)).join(",")).join(" ");
+
+const PALETTES = {
+  dia:       { sea:"#3d9db8", seaDeep:"#2b7f9c", sand:"#ecd9ae", ground:"#dcc79c",
+               street:"#b7a37e", win:"#33566b", lamp:0,   sun:"#f4c542", sunY:78,  shade:1 },
+  atardecer: { sea:"#4a7fa5", seaDeep:"#38648a", sand:"#e8c491", ground:"#d3ac7c",
+               street:"#a8895f", win:"#ffd98a", lamp:.55, sun:"#e8763a", sunY:150, shade:.92 },
+  noche:     { sea:"#173d57", seaDeep:"#102c42", sand:"#8a7a5c", ground:"#6f6249",
+               street:"#544a38", win:"#ffca6a", lamp:1,   sun:"#f7efe0", sunY:70,  shade:.72 }
+};
+let mode = "dia";
+const pal = () => PALETTES[mode];
+
+function shade(hex, f) {
+  const n = parseInt(hex.slice(1), 16);
+  const c = [n >> 16 & 255, n >> 8 & 255, n & 255]
+    .map(v => Math.max(0, Math.min(255, Math.round(v * f * pal().shade))));
+  return `rgb(${c.join(",")})`;
+}
+function el(name, attrs, parent) {
+  const e = document.createElementNS(NS, name);
+  for (const k in attrs) e.setAttribute(k, attrs[k]);
+  (parent || svg).appendChild(e);
+  return e;
+}
+function poly(points, fill, parent, extra = {}) {
+  return el("polygon", { points: pts(points), fill, ...extra }, parent);
+}
+function hot(parent, title, text) {
+  parent.classList.add("hot");
+  const show = () => {
+    document.getElementById("info-title").textContent = title;
+    document.getElementById("info-text").textContent = text;
+  };
+  parent.addEventListener("mouseenter", show);
+  parent.addEventListener("click", show);
+}
+function label(x, y, z, text, dx = 0, dy = -8, anchor = "middle") {
+  const [sx, sy] = P(x, y, z);
+  const t = el("text", { x: sx + dx, y: sy + dy, "text-anchor": anchor, class: "label" });
+  t.textContent = text;
+}
+
+/* Caja isométrica: caras frontales y (izquierda) y x (derecha), más la tapa. */
+function box(parent, x, y, w, d, h, color, z0 = 0) {
+  const g = el("g", {}, parent);
+  poly([P(x, y + d, z0), P(x + w, y + d, z0), P(x + w, y + d, z0 + h), P(x, y + d, z0 + h)],
+       shade(color, .82), g);
+  poly([P(x + w, y, z0), P(x + w, y + d, z0), P(x + w, y + d, z0 + h), P(x + w, y, z0 + h)],
+       shade(color, .64), g);
+  poly([P(x, y, z0 + h), P(x + w, y, z0 + h), P(x + w, y + d, z0 + h), P(x, y + d, z0 + h)],
+       shade(color, 1.06), g);
+  return g;
+}
+function windows(parent, x, y, w, d, h, cols, rows) {
+  const win = pal().win;
+  for (let r = 0; r < rows; r++) {
+    const z = .32 + r * (h - .55) / Math.max(1, rows - 1 || 1);
+    if (z > h - .18) continue;
+    for (let c = 0; c < cols; c++) {
+      const fx = x + .14 + c * (w - .28) / Math.max(1, cols - 1 || 1);
+      poly([P(fx, y + d + .012, z), P(fx + .11, y + d + .012, z),
+            P(fx + .11, y + d + .012, z + .17), P(fx, y + d + .012, z + .17)], win, parent);
+      const fy = y + .14 + c * (d - .28) / Math.max(1, cols - 1 || 1);
+      poly([P(x + w + .012, fy, z), P(x + w + .012, fy + .11, z),
+            P(x + w + .012, fy + .11, z + .17), P(x + w + .012, fy, z + .17)], win, parent);
+    }
+  }
+}
+/* Manzana del Eixample: prisma octogonal con chaflanes y patio interior. */
+function block(parent, x, y, s, h, color, title, text) {
+  const c = .3, g = el("g", {}, parent);
+  const oct = [[x + c, y], [x + s - c, y], [x + s, y + c], [x + s, y + s - c],
+               [x + s - c, y + s], [x + c, y + s], [x, y + s - c], [x, y + c]];
+  const cx = x + s / 2, cy = y + s / 2;
+  oct.forEach((a, i) => {
+    const b = oct[(i + 1) % 8];
+    let nx = b[1] - a[1], ny = -(b[0] - a[0]);
+    const mx = (a[0] + b[0]) / 2 - cx, my = (a[1] + b[1]) / 2 - cy;
+    if (nx * mx + ny * my < 0) { nx = -nx; ny = -ny; }
+    if (nx + ny <= .01) return;
+    const f = Math.abs(nx) > Math.abs(ny) ? (nx > 0 ? .64 : .82) : (ny > 0 ? .82 : .64);
+    poly([P(a[0], a[1]), P(b[0], b[1]), P(b[0], b[1], h), P(a[0], a[1], h)], shade(color, f), g);
+  });
+  poly(oct.map(p => P(p[0], p[1], h)), shade(color, 1.05), g);
+  const inner = oct.map(p => [cx + (p[0] - cx) * .52, cy + (p[1] - cy) * .52]);
+  poly(inner.map(p => P(p[0], p[1], h + .012)), shade("#7d9b62", .95), g);
+  windows(g, x + .08, y + .08, s - .16, s - .16, h, 4, Math.max(2, Math.round(h * 2.4)));
+  box(g, cx - .16, cy - .16, .32, .32, .16, "#a85438", h);           /* casetón */
+  box(g, x + .22, y + .22, .13, .13, .3, "#8a5a44", h);               /* chimenea */
+  /* Toldo de la tienda de la esquina */
+  const aw = el("g", {}, g);
+  for (let i = 0; i < 5; i++) {
+    const ax = x + .18 + i * .17;
+    poly([P(ax, y + s, .34), P(ax + .17, y + s, .34),
+          P(ax + .17, y + s + .3, .2), P(ax, y + s + .3, .2)],
+         shade(i % 2 ? "#f7efe0" : "#c65d3b", .95), aw);
+  }
+  hot(g, title, text);
+  return g;
+}
+function tree(parent, x, y, s = 1) {
+  const [sx, sy] = P(x, y);
+  const g = el("g", {}, parent);
+  el("line", { x1: sx, y1: sy, x2: sx, y2: sy - 16 * s, stroke: shade("#6b4a33", 1),
+               "stroke-width": 3.4 * s, "stroke-linecap": "round" }, g);
+  [[0, -26, 13], [-9, -19, 9], [9, -19, 9]].forEach(([dx, dy, r]) =>
+    el("circle", { cx: sx + dx * s, cy: sy + dy * s, r: r * s, fill: shade("#4e7d4a", 1) }, g));
+  [[-5, -28], [6, -22], [1, -17]].forEach(([dx, dy]) =>
+    el("circle", { cx: sx + dx * s, cy: sy + dy * s, r: 2.1 * s, fill: shade("#e08a3c", 1) }, g));
+}
+function lamp(parent, x, y) {
+  const [sx, sy] = P(x, y);
+  const g = el("g", {}, parent);
+  if (pal().lamp > 0)
+    el("circle", { cx: sx, cy: sy - 34, r: 17, fill: "#ffd98a", opacity: .35 * pal().lamp }, g);
+  el("line", { x1: sx, y1: sy, x2: sx, y2: sy - 32, stroke: shade("#2c3e3a", 1),
+               "stroke-width": 2.6, "stroke-linecap": "round" }, g);
+  el("circle", { cx: sx, cy: sy - 36, r: 4.6,
+                 fill: pal().lamp > 0 ? "#ffd98a" : shade("#f7efe0", 1) }, g);
+}
+function hill(parent, x, y, w, h, color, title, text) {
+  const [sx, sy] = P(x, y);
+  const g = el("g", {}, parent);
+  el("path", { d: `M ${sx - w} ${sy} Q ${sx - w * .45} ${sy - h} ${sx} ${sy - h * .92}
+                   Q ${sx + w * .5} ${sy - h * .8} ${sx + w} ${sy} Z`,
+               fill: shade(color, 1) }, g);
+  el("path", { d: `M ${sx - w * .55} ${sy} Q ${sx - w * .2} ${sy - h * .72} ${sx + w * .15} ${sy - h * .66}
+                   Q ${sx + w * .45} ${sy - h * .5} ${sx + w * .62} ${sy} Z`,
+               fill: shade(color, .82) }, g);
+  hot(g, title, text);
+  return [sx, sy];
+}
+
+function draw() {
+  svg.innerHTML = "";
+  const p = pal();
+  /* Sol o luna */
+  el("circle", { cx: 862, cy: p.sunY, r: mode === "noche" ? 26 : 34, fill: p.sun });
+  if (mode === "noche")
+    [[120,60],[240,110],[420,48],[610,84],[760,140],[920,180],[70,170],[330,150]]
+      .forEach(([x, y]) => el("circle", { cx: x, cy: y, r: 2.2, fill: "#f7efe0", opacity: .85 }));
+
+  /* Tibidabo al fondo */
+  const [tx, ty] = hill(svg, .4, .2, 150, 108, "#5d8560", "Tibidabo",
+    "La montaña que vigila la ciudad, con su templo y la torre de Collserola.");
+  el("path", { d: `M ${tx - 8} ${ty - 96} L ${tx} ${ty - 132} L ${tx + 8} ${ty - 96} Z`,
+               fill: shade("#e8dcc0", 1) });
+  el("line", { x1: tx + 34, y1: ty - 78, x2: tx + 34, y2: ty - 138,
+               stroke: shade("#9db3ad", 1), "stroke-width": 3 });
+  label(.4, .2, 3.4, "Tibidabo", -46, 6);
+
+  /* Suelo, calles y mar */
+  poly([P(0, 0), P(10, 0), P(10, 8.6), P(0, 8.6)], shade(p.ground, 1));
+  for (let i = 1; i < 10; i++) {
+    el("line", { x1: P(i, 0)[0], y1: P(i, 0)[1], x2: P(i, 8.6)[0], y2: P(i, 8.6)[1],
+                 stroke: shade(p.street, 1), "stroke-width": 7 });
+    if (i < 9)
+      el("line", { x1: P(0, i)[0], y1: P(0, i)[1], x2: P(10, i)[0], y2: P(10, i)[1],
+                   stroke: shade(p.street, 1), "stroke-width": 7 });
+  }
+  const diag = el("g", {});
+  poly([P(0, 6.85), P(10, 2.85), P(10, 3.4), P(0, 7.4)], shade("#8d7c5c", 1), diag);
+  hot(diag, "Avinguda Diagonal", "Cruza el Eixample en diagonal, como su nombre promete.");
+  poly([P(0, 8.6), P(10, 8.6), P(10, 8.95), P(0, 8.95)], shade(p.sand, 1));
+  const sea = el("g", {});
+  poly([P(0, 8.95), P(10, 8.95), P(11.4, 11.6), P(-1.4, 11.6)], shade(p.sea, 1), sea);
+  for (let i = 0; i < 9; i++) {
+    const [wx, wy] = P(.6 + i * 1.15, 9.7 + (i % 3) * .45);
+    el("path", { d: `M ${wx - 16} ${wy} q 8 -6 16 0 q 8 6 16 0`, fill: "none",
+                 stroke: shade(p.seaDeep, 1.25), "stroke-width": 2.4,
+                 "stroke-linecap": "round" }, sea);
+  }
+  hot(sea, "El Mediterráneo", "La playa al final de la calle: así de cerca está el mar en Barcelona.");
+  label(3.4, 10.6, 0, "mar Mediterráneo", 0, 16);
+
+  /* Sagrada Família */
+  const sf = el("g", {});
+  box(sf, 1.55, .75, 1.5, 1.1, .75, "#c8a165");
+  const tower = (x, y, w, h) => {
+    const [sx, sy] = P(x, y, .55);
+    el("path", { d: `M ${sx - w} ${sy} L ${sx - w * .55} ${sy - h * .78} L ${sx} ${sy - h}
+                     L ${sx + w * .55} ${sy - h * .78} L ${sx + w} ${sy} Z`,
+                 fill: shade("#c8a165", .92) }, sf);
+    el("path", { d: `M ${sx} ${sy - h} L ${sx + w * .55} ${sy - h * .78} L ${sx + w} ${sy}
+                     L ${sx} ${sy} Z`, fill: shade("#c8a165", .72) }, sf);
+    for (let i = 1; i < 5; i++)
+      el("circle", { cx: sx - w * .28, cy: sy - h * i / 5.4, r: 2.4, fill: shade("#7a5c38", 1) }, sf);
+    el("path", { d: `M ${sx} ${sy - h - 12} v 12 M ${sx - 5} ${sy - h - 8} h 10`,
+                 stroke: shade("#8a6a42", 1), "stroke-width": 2.4 }, sf);
+  };
+  tower(1.85, 1.15, 17, 108); tower(2.3, .95, 19, 132);
+  tower(2.72, 1.2, 17, 116); tower(2.3, 1.45, 15, 94);
+  hot(sf, "Sagrada Família", "Las torres de Gaudí, todavía creciendo. El icono que se ve desde medio barrio.");
+  label(2.3, 1.1, 4.75, "Sagrada Família");
+
+  /* Torre Glòries */
+  const tg = el("g", {});
+  const [gx, gy] = P(7.9, 1.5);
+  el("path", { d: `M ${gx - 30} ${gy} C ${gx - 34} ${gy - 96} ${gx - 20} ${gy - 168} ${gx} ${gy - 196}
+                   C ${gx + 20} ${gy - 168} ${gx + 34} ${gy - 96} ${gx + 30} ${gy} Z`,
+               fill: shade("#7fb3c8", 1) }, tg);
+  el("path", { d: `M ${gx} ${gy - 196} C ${gx + 20} ${gy - 168} ${gx + 34} ${gy - 96}
+                   ${gx + 30} ${gy} L ${gx} ${gy} Z`, fill: shade("#7fb3c8", .72) }, tg);
+  for (let r = 0; r < 9; r++) for (let c = -2; c < 3; c++) {
+    const yy = gy - 22 - r * 19, spread = 24 - Math.max(0, r - 5) * 4;
+    if (Math.abs(c * 11) > spread) continue;
+    el("circle", { cx: gx + c * 11, cy: yy, r: 2.6,
+                   fill: (r + c) % 3 ? shade("#d96f4e", 1) : shade("#33566b", 1) }, tg);
+  }
+  hot(tg, "Torre Glòries", "El pepino de colores de la Diagonal. De noche se ilumina entero.");
+  label(7.9, 1.5, 5.9, "Torre Glòries");
+
+  /* Manzanas del Eixample */
+  const shops = [
+    ["La peluquería", "El pequeño comercio de barrio: la peluquería de siempre, con su toldo y su web por hacer."],
+    ["El colmado", "El colmado de la esquina. Si vende en el barrio, también puede vender hasta donde llegue."],
+    ["La tienda de ropa", "Escaparate en el chaflán, el mejor sitio de la manzana para que te vean."],
+    ["El taller artesano", "Un artesano mostrando su obra: catálogo, pedidos y envíos desde la misma web."],
+    ["La cooperativa", "Productos de la comarca con tienda, envíos y logística en una sola página."],
+    ["El bar de la esquina", "Terraza, menú del día y reservas. El barrio de toda la vida, también en internet."]
+  ];
+  const colors = ["#e9d8b4", "#dfb48c", "#e6cfa0", "#d9a679", "#ecdcba", "#e2bd92",
+                  "#e9d8b4", "#dcae84", "#e6cfa0", "#dfb48c", "#ecdcba", "#e2bd92"];
+  let bi = 0;
+  [2.95, 4.65, 6.35].forEach((y, row) => {
+    [1.05, 2.75, 4.45, 6.15, 7.85].forEach((x, col) => {
+      if (row === 0 && (col === 0 || col === 4)) return;      /* hueco a Sagrada y Glòries */
+      const h = 1.25 + ((bi * 37) % 5) * .17;
+      const [t, d] = shops[bi % shops.length];
+      block(svg, x, y, 1.32, h, colors[bi % colors.length],
+            bi % 3 === 0 ? t : "Manzana del Eixample",
+            bi % 3 === 0 ? d : "Manzanas con chaflán y patio interior verde, el invento de Cerdà que hace Barcelona inconfundible.");
+      bi++;
+    });
+  });
+  label(4.45, 4.65, 2.5, "Eixample");
+
+  /* Árboles y farolas del paseo */
+  for (let i = 0; i < 8; i++) { tree(svg, .7 + i * 1.3, 8.32, .95); lamp(svg, 1.35 + i * 1.3, 8.42); }
+  tree(svg, .55, 5.6); tree(svg, 9.55, 5.2); tree(svg, 9.55, 7.4); lamp(svg, .5, 7.2);
+
+  /* Arc de Triomf */
+  const arc = el("g", {});
+  box(arc, 4.85, 7.75, .24, .3, 1.15, "#b85c3e");
+  box(arc, 5.85, 7.75, .24, .3, 1.15, "#b85c3e");
+  box(arc, 4.78, 7.7, 1.38, .4, .34, "#c96a48", 1.15);
+  box(arc, 4.95, 7.78, 1.04, .24, .16, "#a85438", 1.49);
+  hot(arc, "Arc de Triomf", "La puerta de la Exposición de 1888, camino de la Ciutadella y la playa.");
+  label(5.47, 7.9, 1.95, "Arc de Triomf");
+
+  /* Montjuïc */
+  const [mx, my] = hill(svg, .55, 7.9, 118, 82, "#648a5e", "Montjuïc",
+    "El pulmón verde junto al puerto, con su castillo mirando al mar.");
+  box(svg, .28, 7.55, .5, .4, .34, "#cbb28a", 1.55);   /* castillo */
+  label(.55, 7.9, 2.5, "Montjuïc", -34, 4);
+
+  /* Hotel W */
+  const wh = el("g", {});
+  const [wx, wy] = P(9.15, 9.55);
+  el("path", { d: `M ${wx - 34} ${wy} C ${wx - 30} ${wy - 78} ${wx - 6} ${wy - 132} ${wx + 26} ${wy - 158}
+                   C ${wx + 14} ${wy - 96} ${wx + 22} ${wy - 44} ${wx + 34} ${wy} Z`,
+               fill: shade("#f2ead8", 1) }, wh);
+  el("path", { d: `M ${wx + 26} ${wy - 158} C ${wx + 14} ${wy - 96} ${wx + 22} ${wy - 44}
+                   ${wx + 34} ${wy} L ${wx + 6} ${wy} C ${wx + 2} ${wy - 70} ${wx + 8} ${wy - 124}
+                   ${wx + 26} ${wy - 158} Z`, fill: shade("#d9cdb2", 1) }, wh);
+  for (let r = 0; r < 6; r++)
+    el("line", { x1: wx - 20 + r * 2, y1: wy - 24 - r * 19, x2: wx + 16, y2: wy - 30 - r * 19,
+                 stroke: shade("#9db3ad", 1), "stroke-width": 2 }, wh);
+  hot(wh, "Hotel W", "La vela blanca al final de la Barceloneta, donde la ciudad se mete en el mar.");
+  label(9.15, 9.55, 4.7, "Hotel W");
+
+  /* El gato, de paseo por el paseo */
+  const cat = el("g", { id: "cat" });
+  el("path", { d: "M -16 0 q -3 -13 6 -15 l 3 -6 4 4 q 7 -2 11 2 l 5 -3 1 7 q 6 3 4 11 z",
+               fill: "#22252a" }, cat);
+  el("path", { d: "M -15 -4 q -12 -2 -13 -14", fill: "none", stroke: "#22252a",
+               "stroke-width": 4, "stroke-linecap": "round" }, cat);
+  el("path", { d: "M 3 -13 l 8 3 l -2 4 l -8 -3 z", fill: "#d9a441" }, cat);
+  el("circle", { cx: 12, cy: -11, r: 1.8, fill: "#7fae5a" }, cat);
+  cat.dataset.t = "0";
+}
+
+let catT = 0, catDir = 1, last = performance.now();
+function animate(now) {
+  const dt = Math.min(50, now - last); last = now;
+  catT += catDir * dt / 9000;
+  if (catT > 1) { catT = 1; catDir = -1; }
+  if (catT < 0) { catT = 0; catDir = 1; }
+  const cat = document.getElementById("cat");
+  if (cat) {
+    const x = .8 + catT * 8.2, [sx, sy] = P(x, 8.38);
+    const bob = Math.abs(Math.sin(now / 130)) * 2.2;
+    cat.setAttribute("transform",
+      `translate(${sx} ${sy - bob}) scale(${catDir > 0 ? 1 : -1} 1)`);
+  }
+  requestAnimationFrame(animate);
+}
+document.querySelectorAll("nav button").forEach(b => b.addEventListener("click", () => {
+  mode = b.dataset.set;
+  document.body.dataset.mode = mode;
+  document.querySelectorAll("nav button").forEach(o =>
+    o.setAttribute("aria-pressed", String(o === b)));
+  draw();
+}));
+draw();
+requestAnimationFrame(animate);
+</script>
 </body>
 </html>
