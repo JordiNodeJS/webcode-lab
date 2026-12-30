@@ -5,47 +5,60 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex, nofollow">
 <title>webcode lab — Barcelona isométrica</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
 <style>
   :root{
-    --crema:#f7efe0; --verde:#173f35; --terracota:#c65d3b; --mostaza:#d9a441;
-    --sky1:#bfe3ee; --sky2:#f7efe0; --ink:#173f35; --table:#e3d3ae;
+    --crema:#FAF3E7; --crema2:#F3E8D2; --papel:#FFFDF8; --verde:#1E4634;
+    --verde-oscuro:#143327; --terracota:#C8552E; --terracota-oscuro:#A8431F;
+    --mostaza:#E3A72F; --suave:#4C6154; --borde:#DCC9A8;
+    --sky1:#bfe3ee; --sky2:#FAF3E7; --ink:#1E4634; --table:#e3d3ae;
   }
   body[data-mode="atardecer"]{ --sky1:#f2b880; --sky2:#f7d9b0; --table:#d9b98a; }
   body[data-mode="noche"]{ --sky1:#14273d; --sky2:#274b5e; --ink:#f7efe0; --table:#1d2f33; }
   *{box-sizing:border-box}
-  body{margin:0;font-family:system-ui,sans-serif;background:var(--crema);color:var(--verde)}
+  body{margin:0;font-family:Inter,system-ui,sans-serif;background:var(--crema);color:var(--verde)}
   header{
     display:flex;flex-wrap:wrap;gap:12px 24px;align-items:end;justify-content:space-between;
     padding:20px clamp(16px,4vw,44px) 8px;
   }
-  .brand{font-family:Georgia,serif;font-size:1.05rem;letter-spacing:.02em}
+  .brand{font-family:Fraunces,Georgia,serif;font-size:1.05rem;letter-spacing:.02em}
+  .logo-w{position:relative;display:inline-block}
+  .logo-w::before{content:"";position:absolute;left:-.06em;top:-.22em;width:1.18em;height:.34em;
+    border-radius:.34em .34em .1em .1em;
+    background:repeating-linear-gradient(90deg,var(--terracota) 0 .18em,var(--crema) .18em .36em);
+    box-shadow:0 1px 0 rgba(20,51,39,.25)}
   .brand b{font-size:1.5rem;font-weight:600}
   .brand span{color:var(--terracota)}
-  h1{font-family:Georgia,serif;font-weight:600;font-size:clamp(1.7rem,4.5vw,2.7rem);margin:2px 0 0}
-  .sub{margin:4px 0 0;max-width:52ch;line-height:1.45}
+  h1{font-family:Fraunces,Georgia,serif;font-weight:700;font-size:clamp(1.9rem,4.5vw,3rem);margin:2px 0 0;color:var(--verde-oscuro)}
+  .sub{margin:4px 0 0;max-width:52ch;line-height:1.55;color:var(--suave)}
   nav{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
   nav button{
-    font:inherit;font-weight:600;cursor:pointer;border:2px solid var(--verde);
-    background:transparent;color:var(--verde);border-radius:999px;padding:7px 16px;
+    font:inherit;font-weight:600;cursor:pointer;border:2px solid var(--borde);
+    background:var(--papel);color:var(--verde);border-radius:999px;padding:7px 16px;
+    box-shadow:0 1px 0 rgba(20,51,39,.08);transition:all .15s
   }
-  nav button[aria-pressed="true"]{background:var(--verde);color:var(--crema)}
+  nav button[aria-pressed="true"]{background:var(--terracota);border-color:var(--terracota-oscuro);color:var(--crema)}
   nav a{color:var(--verde);font-weight:600;text-decoration-color:var(--mostaza);
     text-decoration-thickness:3px;text-underline-offset:4px;margin-left:8px}
   main{padding:6px clamp(8px,3vw,36px) 10px}
-  .scene{position:relative;perspective:1100px;border:2px solid var(--verde);border-radius:18px;overflow:hidden;
+  .scene{position:relative;perspective:1100px;border:2px solid var(--borde);border-radius:24px;overflow:hidden;
+    box-shadow:0 18px 40px -18px rgba(20,51,39,.35);
     background:linear-gradient(var(--sky1),var(--sky2));transition:background .6s}
   svg{display:block;width:100%;height:auto;will-change:transform;transform-origin:50% 62%}
-  .label{font:600 14px system-ui,sans-serif;letter-spacing:.02em;fill:var(--ink);
+  .label{font:600 14px Inter,system-ui,sans-serif;letter-spacing:.02em;fill:var(--ink);
     paint-order:stroke;stroke:var(--sky2);stroke-width:3px;stroke-linejoin:round}
   .hot{cursor:pointer}
   .hot:hover{filter:brightness(1.08)}
   #info{
     position:absolute;left:14px;bottom:14px;max-width:min(340px,calc(100% - 28px));
-    background:rgba(247,239,224,.94);border:2px solid var(--verde);border-radius:14px;
+    background:rgba(255,253,248,.95);border:2px solid var(--borde);border-radius:16px;
+    box-shadow:0 10px 24px -12px rgba(20,51,39,.35);
     padding:12px 16px;color:var(--verde);
   }
-  #info h2{font-family:Georgia,serif;font-size:1.15rem;margin:0 0 4px}
-  #info p{margin:0;line-height:1.45;font-size:.95rem}
+  #info h2{font-family:Fraunces,Georgia,serif;color:var(--verde-oscuro);font-size:1.15rem;margin:0 0 4px}
+  #info p{margin:0;line-height:1.55;font-size:.95rem;color:var(--suave)}
   footer{padding:8px clamp(16px,4vw,44px) 26px;display:flex;flex-wrap:wrap;gap:6px 20px;
     justify-content:space-between;font-size:.92rem}
   footer a{color:var(--verde);font-weight:600}
@@ -55,8 +68,8 @@
 <body data-mode="dia">
 <header>
   <div>
-    <div class="brand"><b>webcode <span>lab</span></b> · experimento 01</div>
-    <h1>Barcelona isométrica</h1>
+    <div class="brand"><b><span class="logo-w">w</span>ebcode <span>lab</span></b> · experimento 01</div>
+    <h1>Barcelona <span style="color:var(--terracota)">isométrica</span></h1>
     <p class="sub">La ciudad en miniatura: manzanas del Eixample con sus chaflanes, la Sagrada Família,
     la Torre Glòries y el mar. Pasa el ratón o toca cada sitio. Con el interruptor comparas el vector con los recortes generados. Mueve el ratón sobre la escena y haz scroll: las capas se desplazan con profundidad.</p>
   </div>
