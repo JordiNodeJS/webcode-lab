@@ -8,10 +8,10 @@
 <style>
   :root{
     --crema:#f7efe0; --verde:#173f35; --terracota:#c65d3b; --mostaza:#d9a441;
-    --sky1:#bfe3ee; --sky2:#f7efe0; --ink:#173f35;
+    --sky1:#bfe3ee; --sky2:#f7efe0; --ink:#173f35; --table:#e3d3ae;
   }
-  body[data-mode="atardecer"]{ --sky1:#f2b880; --sky2:#f7d9b0; }
-  body[data-mode="noche"]{ --sky1:#14273d; --sky2:#274b5e; --ink:#f7efe0; }
+  body[data-mode="atardecer"]{ --sky1:#f2b880; --sky2:#f7d9b0; --table:#d9b98a; }
+  body[data-mode="noche"]{ --sky1:#14273d; --sky2:#274b5e; --ink:#f7efe0; --table:#1d2f33; }
   *{box-sizing:border-box}
   body{margin:0;font-family:system-ui,sans-serif;background:var(--crema);color:var(--verde)}
   header{
@@ -33,7 +33,7 @@
     text-decoration-thickness:3px;text-underline-offset:4px;margin-left:8px}
   main{padding:6px clamp(8px,3vw,36px) 10px}
   .scene{position:relative;perspective:1100px;border:2px solid var(--verde);border-radius:18px;overflow:hidden;
-    background:linear-gradient(var(--sky1),var(--sky2));transition:background .6s}
+    background:linear-gradient(var(--sky1) 0,var(--sky2) 58%,var(--table) 58.2%,var(--table) 100%);transition:background .6s}
   svg{display:block;width:100%;height:auto;will-change:transform;transform-origin:50% 62%}
   .label{font:600 14px system-ui,sans-serif;letter-spacing:.02em;fill:var(--ink);
     paint-order:stroke;stroke:var(--sky2);stroke-width:3px;stroke-linejoin:round}
@@ -72,7 +72,7 @@
 </header>
 <main>
   <div class="scene">
-    <svg id="bcn" viewBox="0 0 1000 592" role="img"
+    <svg id="bcn" viewBox="0 0 1000 624" role="img"
       aria-label="Vista isométrica ilustrada de Barcelona con el Eixample, la Sagrada Família, la Torre Glòries, Montjuïc, el Arc de Triomf, el Hotel W y el mar"></svg>
     <div id="info" aria-live="polite">
       <h2 id="info-title">Barcelona</h2>
@@ -282,14 +282,15 @@ function draw() {
   L = ground;
   /* Base del diorama: sombra y caras laterales con grosor, para que la
      ciudad se asiente sobre una plataforma y no flote sobre el fondo. */
-  el("ellipse", { cx: 500, cy: 572, rx: 420, ry: 24,
-                  fill: "#173f35", opacity: .16 });
+  el("ellipse", { cx: 500, cy: 600, rx: 445, ry: 27,
+                  fill: "#173f35", opacity: .30 });
   const side = (a, b, color, band) => {
-    const [ax, ay] = P(a[0], a[1]), [bx, by] = P(b[0], b[1]), t = 30;
+    const [ax, ay] = P(a[0], a[1]), [bx, by] = P(b[0], b[1]), t = 52;
     poly([[ax, ay], [bx, by], [bx, by + t], [ax, ay + t]], shade(color, 1));
     if (band) poly([[ax, ay], [bx, by], [bx, by + 9], [ax, ay + 9]], shade(band, 1));
-    el("line", { x1: ax, y1: ay + t * .55, x2: bx, y2: by + t * .55,
-                 stroke: shade(color, .78), "stroke-width": 3, opacity: .6 });
+    [.38, .68].forEach(f =>
+      el("line", { x1: ax, y1: ay + t * f, x2: bx, y2: by + t * f,
+                   stroke: shade(color, .78), "stroke-width": 3, opacity: .6 }));
   };
   side([-1.4, 11.6], [11.4, 11.6], "#8a6a4a", p.seaDeep);
   side([11.4, 11.6], [10, 8.95], "#75563c", p.seaDeep);
