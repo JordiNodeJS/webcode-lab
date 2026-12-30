@@ -14,11 +14,14 @@ Mantén ese `noindex` en cualquier experimento que se publique aquí.
   isométrico —manzanas del Eixample con chaflán y patio, Sagrada Família,
   Torre Glòries, Arc de Triomf, Montjuïc, Tibidabo, Hotel W, el mar y un gato
   de paseo—, con modo día, atardecer y noche y ficha al tocar cada sitio.
-  Prueba piloto de recortes: una manzana y la Sagrada Família generadas con el
-  generador de imágenes sobre fondo magenta, recortadas a transparente y
-  solapadas en la geometría isométrica, con interruptor Vector/Recortes para
-  comparar. Van incrustadas en `index.html` como WebP en base64 porque el
-  conector de GitHub solo sube texto.
+  Recortes generados: dos variantes de manzana (alternadas y espejadas),
+  Sagrada Família, Torre Glòries, Hotel W y Arc de Triomf, generados sobre
+  fondo magenta, recortados a transparente y solapados en la geometría
+  isométrica, con interruptor Vector/Recortes para comparar. Van incrustados
+  en `index.html` como WebP en base64 porque el conector de GitHub solo sube
+  texto. La escena se gira un poquito con el ratón y al hacer scroll
+  (tilt 3D en CSS sobre el SVG, sin Three.js; respeta
+  `prefers-reduced-motion`).
 
 ## Despliegue
 
