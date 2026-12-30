@@ -195,10 +195,14 @@ function block(parent, x, y, s, h, color, title, text) {
   hot(g, title, text);
   return g;
 }
-function cutout(parent, src, cx, baseY, w, ratio, flip = false) {
+function cutout(parent, src, cx, baseY, w, ratio, flip = false, plinth = true) {
   const h = w / ratio;
-  el("ellipse", { cx, cy: baseY - 3, rx: w * .47, ry: 13,
-                  fill: shade("#6f6249", 1), opacity: .55 }, parent);
+  if (plinth)
+    poly([[cx - w * .47, baseY - w * .235], [cx, baseY + 2],
+          [cx + w * .47, baseY - w * .235], [cx, baseY - w * .47]],
+         shade("#b49b72", 1), parent);
+  el("ellipse", { cx, cy: baseY - 5, rx: w * .42, ry: 7,
+                  fill: shade("#6f6249", 1), opacity: .32 }, parent);
   const img = el("image", { x: cx - w / 2, y: baseY - h, width: w, height: h,
                             href: src, preserveAspectRatio: "xMidYMax meet" }, parent);
   if (flip) img.setAttribute("transform", `translate(${2 * cx} 0) scale(-1 1)`);
@@ -265,7 +269,7 @@ function draw() {
   if (cutouts) {
     const g = el("g", {});
     const [hcx, hby] = P(-.9, .7);
-    cutout(g, CUTOUTS.tibidabo, hcx, hby + 46, 262, 495 / 317);
+    cutout(g, CUTOUTS.tibidabo, hcx, hby + 46, 262, 495 / 317, false, false);
     hot(g, "Tibidabo", "La montaña que vigila la ciudad, con su templo y la torre de Collserola.");
   }
   const [tx, ty] = cutouts ? P(-.9, .7) : hill(L, -.9, .7, 142, 92, "#5d8560", "Tibidabo",
@@ -331,7 +335,7 @@ function draw() {
   const sf = el("g", {});
   if (cutouts) {
     const [scx, sby] = P(2.3, 1.3);
-    cutout(sf, CUTOUTS.sagrada, scx, sby + 15, 156, 455 / 512);
+    cutout(sf, CUTOUTS.sagrada, scx, sby + 21, 156, 455 / 512);
   } else {
   box(sf, 1.55, .75, 1.5, 1.1, .75, "#c8a165");
   const tower = (x, y, w, h) => {
@@ -356,7 +360,7 @@ function draw() {
   const tg = el("g", {});
   const [gx, gy] = P(7.9, 1.5);
   if (cutouts) {
-    cutout(tg, CUTOUTS.glories, gx, gy + 6, 92, 239 / 512);
+    cutout(tg, CUTOUTS.glories, gx, gy + 13, 92, 239 / 512);
   } else {
   el("path", { d: `M ${gx - 30} ${gy} C ${gx - 34} ${gy - 96} ${gx - 20} ${gy - 168} ${gx} ${gy - 196}
                    C ${gx + 20} ${gy - 168} ${gx + 34} ${gy - 96} ${gx + 30} ${gy} Z`,
@@ -395,7 +399,7 @@ function draw() {
         const [bcx] = P(x + .66, y + .66);
         const [, bby] = P(x + 1.32, y + 1.32);
         const variant = (row + col) % 2 ? "manzana2" : "manzana";
-        cutout(g, CUTOUTS[variant], bcx, bby, [88, 96, 106][row],
+        cutout(g, CUTOUTS[variant], bcx, bby + 6, [88, 96, 106][row],
                variant === "manzana" ? 379 / 512 : 401 / 512, bi % 3 === 0);
         hot(g, t, d);
         bi++;
@@ -412,7 +416,7 @@ function draw() {
       const g = el("g", {});
       const [bcx] = P(x + .57, y + .57);
       const [, bby] = P(x + 1.15, y + 1.15);
-      cutout(g, CUTOUTS[v], bcx, bby, w, v === "manzana" ? 379 / 512 : 401 / 512, v === "manzana");
+      cutout(g, CUTOUTS[v], bcx, bby + 6, w, v === "manzana" ? 379 / 512 : 401 / 512, v === "manzana");
       hot(g, "Manzana del Eixample",
           "Manzanas con chaflán y patio interior verde, el invento de Cerdà que hace Barcelona inconfundible.");
     });
@@ -436,7 +440,7 @@ function draw() {
        shade("#a8895f", 1), arc);
   if (cutouts) {
     const [acx, aby] = P(5.47, 7.9);
-    cutout(arc, CUTOUTS.arc, acx, aby + 17, 96, 404 / 512);
+    cutout(arc, CUTOUTS.arc, acx, aby + 22, 96, 404 / 512, false, false);
   } else {
   box(arc, 4.85, 7.75, .24, .3, 1.15, "#b85c3e");
   box(arc, 5.85, 7.75, .24, .3, 1.15, "#b85c3e");
@@ -451,7 +455,7 @@ function draw() {
   if (cutouts) {
     const g = el("g", {});
     const [hcx, hby] = P(.55, 7.9);
-    cutout(g, CUTOUTS.montjuic, hcx, hby + 28, 186, 512 / 314);
+    cutout(g, CUTOUTS.montjuic, hcx, hby + 28, 186, 512 / 314, false, false);
     hot(g, "Montjuïc", "El pulmón verde junto al puerto, con su castillo mirando al mar.");
   } else {
     hill(L, .55, 7.9, 118, 82, "#648a5e", "Montjuïc",
@@ -472,7 +476,7 @@ function draw() {
          shade("#a8895f", 1), wh);
     el("ellipse", { cx: wx, cy: wy + 26, rx: 66, ry: 14,
                     fill: shade(pal().seaDeep, 1), opacity: .5 }, wh);
-    cutout(wh, CUTOUTS.hotelw, wx, wy + 24, 100, 333 / 512);
+    cutout(wh, CUTOUTS.hotelw, wx, wy + 24, 100, 333 / 512, false, false);
   } else {
   poly([P(8.55, 9.15, .06), P(9.85, 9.15, .06), P(9.85, 10.05, .06), P(8.55, 10.05, .06)],
        shade("#cbb28a", 1), wh);
