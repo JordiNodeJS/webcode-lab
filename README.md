@@ -15,7 +15,7 @@ Mantén ese `noindex` en cualquier experimento que se publique aquí.
   Torre Glòries, Arc de Triomf, Montjuïc, Tibidabo, Hotel W, el mar y un gato
   de paseo—, con modo día, atardecer y noche y ficha al tocar cada sitio.
   Recortes generados: dos variantes de manzana (alternadas y espejadas),
-  Sagrada Família, Torre Glòries, Hotel W y Arc de Triomf, generados sobre
+  Sagrada Família, Torre Glòries, Hotel W, Arc de Triomf, Tibidabo y Montjuïc, generados sobre
   fondo magenta, recortados a transparente y solapados en la geometría
   isométrica, con interruptor Vector/Recortes para comparar. Van incrustados
   en `index.html` como WebP en base64 porque el conector de GitHub solo sube
