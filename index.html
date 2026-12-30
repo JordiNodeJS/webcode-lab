@@ -33,7 +33,7 @@
     text-decoration-thickness:3px;text-underline-offset:4px;margin-left:8px}
   main{padding:6px clamp(8px,3vw,36px) 10px}
   .scene{position:relative;perspective:1100px;border:2px solid var(--verde);border-radius:18px;overflow:hidden;
-    background:linear-gradient(var(--sky1) 0,var(--sky2) 58%,var(--table) 58.2%,var(--table) 100%);transition:background .6s}
+    background:linear-gradient(var(--sky1),var(--sky2));transition:background .6s}
   svg{display:block;width:100%;height:auto;will-change:transform;transform-origin:50% 62%}
   .label{font:600 14px system-ui,sans-serif;letter-spacing:.02em;fill:var(--ink);
     paint-order:stroke;stroke:var(--sky2);stroke-width:3px;stroke-linejoin:round}
@@ -72,7 +72,7 @@
 </header>
 <main>
   <div class="scene">
-    <svg id="bcn" viewBox="0 0 1000 624" role="img"
+    <svg id="bcn" viewBox="0 0 1000 596" role="img"
       aria-label="Vista isométrica ilustrada de Barcelona con el Eixample, la Sagrada Família, la Torre Glòries, Montjuïc, el Arc de Triomf, el Hotel W y el mar"></svg>
     <div id="info" aria-live="polite">
       <h2 id="info-title">Barcelona</h2>
@@ -291,10 +291,10 @@ function draw() {
                               width: "140%", height: "140%" }, defs);
   el("feGaussianBlur", { stdDeviation: 9 }, filt);
   const huella = [[0, 0], [10, 0], [10, 8.95], [11.4, 11.6], [-1.4, 11.6], [0, 8.95]]
-    .map(([x, y]) => { const [sx, sy] = P(x, y); return [sx, sy + 68]; });
+    .map(([x, y]) => { const [sx, sy] = P(x, y); return [sx, sy + 32]; });
   poly(huella, "#173f35", null, { opacity: .48, filter: "url(#soft)" });
   const side = (a, b, color, band) => {
-    const [ax, ay] = P(a[0], a[1]), [bx, by] = P(b[0], b[1]), t = 52;
+    const [ax, ay] = P(a[0], a[1]), [bx, by] = P(b[0], b[1]), t = 20;
     poly([[ax, ay], [bx, by], [bx, by + t], [ax, ay + t]], shade(color, 1));
     if (band) poly([[ax, ay], [bx, by], [bx, by + 9], [ax, ay + 9]], shade(band, 1));
     el("line", { x1: ax, y1: ay + t, x2: bx, y2: by + t,
