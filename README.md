@@ -12,8 +12,7 @@ Mantén ese `noindex` en cualquier experimento que se publique aquí.
 
 - **01 · Barcelona isométrica** (`index.html`): la ciudad en miniatura en SVG
   isométrico —manzanas del Eixample con chaflán y patio, Sagrada Família,
-  Torre Glòries, Arc de Triomf, Montjuïc, Tibidabo, Hotel W, el mar y un gato
-  de paseo—, con modo día, atardecer y noche y ficha al tocar cada sitio.
+  Torre Glòries, Arc de Triomf, Montjuïc, Tibidabo, Hotel W y el mar—, con modo día, atardecer y noche y ficha al tocar cada sitio.
   Recortes generados: dos variantes de manzana (alternadas y espejadas),
   Sagrada Família, Torre Glòries, Hotel W, Arc de Triomf, Tibidabo y Montjuïc, generados sobre
   fondo magenta, recortados a transparente y solapados en la geometría

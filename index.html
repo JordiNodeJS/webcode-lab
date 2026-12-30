@@ -58,7 +58,7 @@
     <div class="brand"><b>webcode <span>lab</span></b> · experimento 01</div>
     <h1>Barcelona isométrica</h1>
     <p class="sub">La ciudad en miniatura: manzanas del Eixample con sus chaflanes, la Sagrada Família,
-    la Torre Glòries, el mar y un gato de paseo. Pasa el ratón o toca cada sitio. Con el interruptor comparas el vector con los recortes generados. Mueve el ratón sobre la escena y haz scroll: la ciudad se gira un poquito.</p>
+    la Torre Glòries y el mar. Pasa el ratón o toca cada sitio. Con el interruptor comparas el vector con los recortes generados. Mueve el ratón sobre la escena y haz scroll: la ciudad se gira un poquito.</p>
   </div>
   <nav aria-label="Hora del día">
     <button data-set="dia" aria-pressed="true">Día</button>
@@ -445,22 +445,9 @@ function draw() {
   }
   hot(wh, "Hotel W", "La vela blanca al final de la Barceloneta, donde la ciudad se mete en el mar.");
   label(9.15, 9.55, 0, "Hotel W", 34, 30);
-
-  /* El gato, de paseo por el paseo */
-  const cat = el("g", { id: "cat" });
-  if (pal().lamp > 0)
-    el("ellipse", { cx: 0, cy: 2, rx: 30, ry: 7, fill: "#ffd98a",
-                    opacity: .3 * pal().lamp }, cat);
-  el("path", { d: "M -16 0 q -3 -13 6 -15 l 3 -6 4 4 q 7 -2 11 2 l 5 -3 1 7 q 6 3 4 11 z",
-               fill: "#22252a", stroke: "rgba(247,239,224,.45)", "stroke-width": 1 }, cat);
-  el("path", { d: "M -15 -4 q -12 -2 -13 -14", fill: "none", stroke: "#22252a",
-               "stroke-width": 4, "stroke-linecap": "round" }, cat);
-  el("path", { d: "M 3 -13 l 8 3 l -2 4 l -8 -3 z", fill: "#d9a441" }, cat);
-  el("circle", { cx: 12, cy: -11, r: 1.8, fill: "#7fae5a" }, cat);
-  cat.dataset.t = "0";
 }
 
-let catT = 0, catDir = 1, last = performance.now();
+let last = performance.now();
 const sceneEl = document.querySelector(".scene");
 const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
 let mouseX = 0, mouseY = 0, tiltX = 0, tiltY = 0, scrollRot = 0;
@@ -479,17 +466,7 @@ if (!reduced) {
   }, { passive: true });
 }
 function animate(now) {
-  const dt = Math.min(50, now - last); last = now;
-  catT += catDir * dt / 9000;
-  if (catT > 1) { catT = 1; catDir = -1; }
-  if (catT < 0) { catT = 0; catDir = 1; }
-  const cat = document.getElementById("cat");
-  if (cat) {
-    const x = .8 + catT * 8.2, [sx, sy] = P(x, 8.38);
-    const bob = Math.abs(Math.sin(now / 130)) * 2.2;
-    cat.setAttribute("transform",
-      `translate(${sx} ${sy - bob}) scale(${catDir > 0 ? 1 : -1} 1)`);
-  }
+  last = now;
   if (!reduced) {
     tiltX += (mouseX - tiltX) * .055;
     tiltY += (mouseY - tiltY) * .055;
