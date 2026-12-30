@@ -18,9 +18,10 @@ Mantén ese `noindex` en cualquier experimento que se publique aquí.
   fondo magenta, recortados a transparente y solapados en la geometría
   isométrica, con interruptor Vector/Recortes para comparar. Van incrustados
   en `index.html` como WebP en base64 porque el conector de GitHub solo sube
-  texto. La escena se gira un poquito con el ratón y al hacer scroll
-  (tilt 3D en CSS sobre el SVG, sin Three.js; respeta
-  `prefers-reduced-motion`).
+  texto. Parallax por capas con el ratón y al hacer scroll: fondo y
+  colinas, suelo y mar, ciudad y primer plano se desplazan a distinta
+  velocidad, más un tilt 3D suave en CSS sobre el SVG, sin Three.js;
+  respeta `prefers-reduced-motion`.
 
 ## Despliegue
 
