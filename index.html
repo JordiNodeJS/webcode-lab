@@ -35,7 +35,7 @@
   .scene{position:relative;border:2px solid var(--verde);border-radius:18px;overflow:hidden;
     background:linear-gradient(var(--sky1),var(--sky2));transition:background .6s}
   svg{display:block;width:100%;height:auto}
-  .label{font:600 13px system-ui,sans-serif;fill:var(--ink);
+  .label{font:600 14px system-ui,sans-serif;letter-spacing:.02em;fill:var(--ink);
     paint-order:stroke;stroke:var(--sky2);stroke-width:3px;stroke-linejoin:round}
   .hot{cursor:pointer}
   .hot:hover{filter:brightness(1.08)}
@@ -69,7 +69,7 @@
 </header>
 <main>
   <div class="scene">
-    <svg id="bcn" viewBox="0 0 1000 640" role="img"
+    <svg id="bcn" viewBox="0 0 1000 592" role="img"
       aria-label="Vista isométrica ilustrada de Barcelona con el Eixample, la Sagrada Família, la Torre Glòries, Montjuïc, el Arc de Triomf, el Hotel W y el mar"></svg>
     <div id="info" aria-live="polite">
       <h2 id="info-title">Barcelona</h2>
@@ -211,6 +211,8 @@ function lamp(parent, x, y) {
 function hill(parent, x, y, w, h, color, title, text) {
   const [sx, sy] = P(x, y);
   const g = el("g", {}, parent);
+  el("ellipse", { cx: sx, cy: sy + 5, rx: w * .98, ry: 15,
+                  fill: shade("#8a7a5c", 1), opacity: .4 }, g);
   el("path", { d: `M ${sx - w} ${sy} Q ${sx - w * .45} ${sy - h} ${sx} ${sy - h * .92}
                    Q ${sx + w * .5} ${sy - h * .8} ${sx + w} ${sy} Z`,
                fill: shade(color, 1) }, g);
@@ -231,13 +233,13 @@ function draw() {
       .forEach(([x, y]) => el("circle", { cx: x, cy: y, r: 2.2, fill: "#f7efe0", opacity: .85 }));
 
   /* Tibidabo al fondo */
-  const [tx, ty] = hill(svg, .4, .2, 150, 108, "#5d8560", "Tibidabo",
+  const [tx, ty] = hill(svg, -.9, .7, 142, 92, "#5d8560", "Tibidabo",
     "La montaña que vigila la ciudad, con su templo y la torre de Collserola.");
   el("path", { d: `M ${tx - 8} ${ty - 96} L ${tx} ${ty - 132} L ${tx + 8} ${ty - 96} Z`,
                fill: shade("#e8dcc0", 1) });
   el("line", { x1: tx + 34, y1: ty - 78, x2: tx + 34, y2: ty - 138,
                stroke: shade("#9db3ad", 1), "stroke-width": 3 });
-  label(.4, .2, 3.4, "Tibidabo", -46, 6);
+  label(-.9, .7, 2.9, "Tibidabo", -72, 12);
 
   /* Suelo, calles y mar */
   poly([P(0, 0), P(10, 0), P(10, 8.6), P(0, 8.6)], shade(p.ground, 1));
@@ -323,7 +325,10 @@ function draw() {
       bi++;
     });
   });
-  label(4.45, 4.65, 2.5, "Eixample");
+  block(svg, 8.55, 3.2, 1.15, 1.35, "#e6cfa0", "Manzana del Eixample",
+        "Manzanas con chaflán y patio interior verde, el invento de Cerdà que hace Barcelona inconfundible.");
+  block(svg, 8.65, 5.05, 1.1, 1.15, "#dfb48c", "La cooperativa",
+        "Productos de la comarca con tienda, envíos y logística en una sola página.");
 
   /* Árboles y farolas del paseo */
   for (let i = 0; i < 8; i++) { tree(svg, .7 + i * 1.3, 8.32, .95); lamp(svg, 1.35 + i * 1.3, 8.42); }
@@ -347,6 +352,10 @@ function draw() {
   /* Hotel W */
   const wh = el("g", {});
   const [wx, wy] = P(9.15, 9.55);
+  el("ellipse", { cx: wx, cy: wy + 6, rx: 52, ry: 13,
+                  fill: shade(pal().seaDeep, 1), opacity: .55 }, wh);
+  poly([P(8.55, 9.15, .06), P(9.85, 9.15, .06), P(9.85, 10.05, .06), P(8.55, 10.05, .06)],
+       shade("#cbb28a", 1), wh);
   el("path", { d: `M ${wx - 34} ${wy} C ${wx - 30} ${wy - 78} ${wx - 6} ${wy - 132} ${wx + 26} ${wy - 158}
                    C ${wx + 14} ${wy - 96} ${wx + 22} ${wy - 44} ${wx + 34} ${wy} Z`,
                fill: shade("#f2ead8", 1) }, wh);
@@ -357,12 +366,15 @@ function draw() {
     el("line", { x1: wx - 20 + r * 2, y1: wy - 24 - r * 19, x2: wx + 16, y2: wy - 30 - r * 19,
                  stroke: shade("#9db3ad", 1), "stroke-width": 2 }, wh);
   hot(wh, "Hotel W", "La vela blanca al final de la Barceloneta, donde la ciudad se mete en el mar.");
-  label(9.15, 9.55, 4.7, "Hotel W");
+  label(9.15, 9.55, 0, "Hotel W", 34, 30);
 
   /* El gato, de paseo por el paseo */
   const cat = el("g", { id: "cat" });
+  if (pal().lamp > 0)
+    el("ellipse", { cx: 0, cy: 2, rx: 30, ry: 7, fill: "#ffd98a",
+                    opacity: .3 * pal().lamp }, cat);
   el("path", { d: "M -16 0 q -3 -13 6 -15 l 3 -6 4 4 q 7 -2 11 2 l 5 -3 1 7 q 6 3 4 11 z",
-               fill: "#22252a" }, cat);
+               fill: "#22252a", stroke: "rgba(247,239,224,.45)", "stroke-width": 1 }, cat);
   el("path", { d: "M -15 -4 q -12 -2 -13 -14", fill: "none", stroke: "#22252a",
                "stroke-width": 4, "stroke-linecap": "round" }, cat);
   el("path", { d: "M 3 -13 l 8 3 l -2 4 l -8 -3 z", fill: "#d9a441" }, cat);
