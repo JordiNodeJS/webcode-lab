@@ -434,7 +434,13 @@ function draw() {
   el("ellipse", { cx: wx, cy: wy + 6, rx: 52, ry: 13,
                   fill: shade(pal().seaDeep, 1), opacity: .55 }, wh);
   if (cutouts) {
-    cutout(wh, CUTOUTS.hotelw, wx, wy + 8, 104, 333 / 512);
+    poly([P(8.35, 8.95, .05), P(10.05, 8.95, .05), P(10.05, 10.25, .05), P(8.35, 10.25, .05)],
+         shade("#cbb28a", 1), wh);
+    poly([P(8.35, 10.25, .05), P(10.05, 10.25, .05), P(10.05, 10.25, -.04), P(8.35, 10.25, -.04)],
+         shade("#a8895f", 1), wh);
+    el("ellipse", { cx: wx, cy: wy + 26, rx: 66, ry: 14,
+                    fill: shade(pal().seaDeep, 1), opacity: .5 }, wh);
+    cutout(wh, CUTOUTS.hotelw, wx, wy + 24, 100, 333 / 512);
   } else {
   poly([P(8.55, 9.15, .06), P(9.85, 9.15, .06), P(9.85, 10.05, .06), P(8.55, 10.05, .06)],
        shade("#cbb28a", 1), wh);
