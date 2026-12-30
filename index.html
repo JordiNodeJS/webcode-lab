@@ -195,11 +195,12 @@ function block(parent, x, y, s, h, color, title, text) {
   hot(g, title, text);
   return g;
 }
-function cutout(parent, src, cx, baseY, w, ratio, flip = false, plinth = true) {
+function cutout(parent, src, cx, baseY, w, ratio, flip = false, plinth = true, pScale = 1) {
   const h = w / ratio;
   if (plinth)
-    poly([[cx - w * .47, baseY - w * .235], [cx, baseY + 2],
-          [cx + w * .47, baseY - w * .235], [cx, baseY - w * .47]],
+    poly([[cx - w * .47 * pScale, baseY - w * .235 * pScale], [cx, baseY + 2],
+          [cx + w * .47 * pScale, baseY - w * .235 * pScale],
+          [cx, baseY - w * .47 * pScale]],
          shade("#b49b72", 1), parent);
   el("ellipse", { cx, cy: baseY - 5, rx: w * .42, ry: 7,
                   fill: shade("#6f6249", 1), opacity: .32 }, parent);
@@ -269,7 +270,9 @@ function draw() {
   if (cutouts) {
     const g = el("g", {});
     const [hcx, hby] = P(-.9, .7);
-    cutout(g, CUTOUTS.tibidabo, hcx, hby + 46, 262, 495 / 317, false, false);
+    el("ellipse", { cx: hcx, cy: hby + 52, rx: 138, ry: 20,
+                    fill: shade("#6f6249", 1), opacity: .38 }, g);
+    cutout(g, CUTOUTS.tibidabo, hcx, hby + 60, 288, 495 / 317, false, false);
     hot(g, "Tibidabo", "La montaña que vigila la ciudad, con su templo y la torre de Collserola.");
   }
   const [tx, ty] = cutouts ? P(-.9, .7) : hill(L, -.9, .7, 142, 92, "#5d8560", "Tibidabo",
@@ -335,7 +338,7 @@ function draw() {
   const sf = el("g", {});
   if (cutouts) {
     const [scx, sby] = P(2.3, 1.3);
-    cutout(sf, CUTOUTS.sagrada, scx, sby + 21, 156, 455 / 512);
+    cutout(sf, CUTOUTS.sagrada, scx, sby + 26, 156, 455 / 512, false, true, .8);
   } else {
   box(sf, 1.55, .75, 1.5, 1.1, .75, "#c8a165");
   const tower = (x, y, w, h) => {
@@ -360,7 +363,7 @@ function draw() {
   const tg = el("g", {});
   const [gx, gy] = P(7.9, 1.5);
   if (cutouts) {
-    cutout(tg, CUTOUTS.glories, gx, gy + 13, 92, 239 / 512);
+    cutout(tg, CUTOUTS.glories, gx, gy + 21, 92, 239 / 512, false, true, .85);
   } else {
   el("path", { d: `M ${gx - 30} ${gy} C ${gx - 34} ${gy - 96} ${gx - 20} ${gy - 168} ${gx} ${gy - 196}
                    C ${gx + 20} ${gy - 168} ${gx + 34} ${gy - 96} ${gx + 30} ${gy} Z`,
@@ -430,7 +433,7 @@ function draw() {
   L = front;
   /* Árboles y farolas del paseo */
   for (let i = 0; i < 8; i++) { if (i !== 4) tree(L, .7 + i * 1.3, 8.32, .95); lamp(L, 1.35 + i * 1.3, 8.42); }
-  tree(L, .55, 5.6); tree(L, 9.55, 5.2); tree(L, 9.55, 7.4); lamp(L, .5, 7.2);
+  tree(L, .38, 6.95); tree(L, 9.55, 5.2); tree(L, 9.55, 7.4); lamp(L, .5, 7.2);
 
   /* Arc de Triomf */
   const arc = el("g", {});
@@ -474,9 +477,9 @@ function draw() {
          shade("#cbb28a", 1), wh);
     poly([P(8.35, 10.25, .05), P(10.05, 10.25, .05), P(10.05, 10.25, -.04), P(8.35, 10.25, -.04)],
          shade("#a8895f", 1), wh);
-    el("ellipse", { cx: wx, cy: wy + 26, rx: 66, ry: 14,
+    el("ellipse", { cx: wx + 12, cy: wy + 30, rx: 62, ry: 13,
                     fill: shade(pal().seaDeep, 1), opacity: .5 }, wh);
-    cutout(wh, CUTOUTS.hotelw, wx, wy + 24, 100, 333 / 512, false, false);
+    cutout(wh, CUTOUTS.hotelw, wx, wy + 29, 100, 333 / 512, false, false);
   } else {
   poly([P(8.55, 9.15, .06), P(9.85, 9.15, .06), P(9.85, 10.05, .06), P(8.55, 10.05, .06)],
        shade("#cbb28a", 1), wh);
