@@ -1,9 +1,10 @@
-// Base del diorama y ciudad de relleno (fase 1).
+// Base del diorama y ciudad de relleno (fase 2: azoteas con cornisa,
+// casetones y chimeneas instanciados; composición de la fase 1 intacta).
 // Coordenadas: x+ hacia el Besòs (Glòries), x- hacia el Llobregat (Montjuïc),
 // z+ hacia el mar, z- hacia el interior (Tibidabo). Diorama comprimido:
 // posiciones relativas reales, distancias acortadas.
 import * as THREE from 'three';
-import { MAT, mulberry32, caja, suelo, calle, distanciaSegmento } from './materiales.js';
+import { MAT, Piezas, mulberry32, distanciaSegmento } from './materiales.js';
 
 export const ANCHO = 250;
 export const FONDO = 180;
@@ -13,65 +14,71 @@ const COSTA = [
   [-125, 42], [-92, 56], [-55, 61], [-10, 58], [30, 52], [70, 44], [105, 37], [125, 33],
 ];
 
-function base(escena) {
+// Suelo plano con planta poligonal, añadido al colector de piezas.
+function sueloPieza(p, puntos, mat, y) {
+  const shape = new THREE.Shape(puntos.map(([px, pz]) => new THREE.Vector2(px, -pz)));
+  const geo = new THREE.ShapeGeometry(shape);
+  geo.rotateX(-Math.PI / 2);
+  p.add(geo, mat, { y });
+}
+
+// Calle recta entre dos puntos, como franja plana sobre el suelo.
+function callePieza(p, x1, z1, x2, z2, ancho, mat = MAT.calle, y = 0.07) {
+  const largo = Math.hypot(x2 - x1, z2 - z1);
+  p.caja(largo, 0.1, ancho, (x1 + x2) / 2, (z1 + z2) / 2, mat,
+    { y: y - 0.05, ry: -Math.atan2(z2 - z1, x2 - x1) });
+}
+
+function base(p) {
   // Plataforma fina: la ciudad apoya encima, nada levita.
-  const plataforma = caja(escena, ANCHO, 3, FONDO, 0, 0, MAT.plataforma, { y: -3 });
-  plataforma.castShadow = false;
-
+  p.caja(ANCHO, 3, FONDO, 0, 0, MAT.plataforma, { y: -3 });
   // Tierra: todo lo que queda al norte de la costa.
-  suelo(escena, [[-125, -90], [125, -90], ...[...COSTA].reverse()], MAT.suelo, 0.03);
+  sueloPieza(p, [[-125, -90], [125, -90], ...[...COSTA].reverse()], MAT.suelo, 0.03);
   // Mar: de la costa hacia el frente.
-  suelo(escena, [...COSTA, [125, 90], [-125, 90]], MAT.mar, 0.05);
+  sueloPieza(p, [...COSTA, [125, 90], [-125, 90]], MAT.mar, 0.05);
   // Dársena del puerto, recortada visualmente sobre la tierra.
-  suelo(escena, [[-52, 40], [2, 44], [6, 60], [-30, 66], [-54, 58]], MAT.puerto, 0.06);
-
+  sueloPieza(p, [[-52, 40], [2, 44], [6, 60], [-30, 66], [-54, 58]], MAT.puerto, 0.06);
   // Playa y paseo marítimo siguiendo la costa (tramo de la Barceloneta al Besòs).
   for (let i = 3; i < COSTA.length - 1; i++) {
     const [x1, z1] = COSTA[i];
     const [x2, z2] = COSTA[i + 1];
-    calle(escena, x1, z1 + 2.2, x2, z2 + 2.2, 5.5, MAT.arena, 0.08);
-    calle(escena, x1, z1 - 2.4, x2, z2 - 2.4, 3.2, MAT.acera, 0.08);
+    callePieza(p, x1, z1 + 2.2, x2, z2 + 2.2, 5.5, MAT.arena, 0.08);
+    callePieza(p, x1, z1 - 2.4, x2, z2 - 2.4, 3.2, MAT.acera, 0.08);
   }
   // Muelles del puerto y espigón del Hotel W.
-  caja(escena, 46, 0.7, 5, -28, 43, MAT.acera);
-  caja(escena, 5, 0.7, 26, -46, 52, MAT.acera);
-  caja(escena, 30, 0.7, 6, 8, 66, MAT.acera, { ry: 0.5 });
+  p.caja(46, 0.7, 5, -28, 43, MAT.acera);
+  p.caja(5, 0.7, 26, -46, 52, MAT.acera);
+  p.caja(30, 0.7, 6, 8, 66, MAT.acera, { ry: 0.5 });
 }
 
 // Colina como semiesfera apoyada en el suelo: nunca sobresale bajo la plataforma.
-function colina(escena, r, x, z, mat, escala) {
+function colina(p, r, x, z, mat, escala) {
   const geo = new THREE.SphereGeometry(r, 28, 14, 0, Math.PI * 2, 0, Math.PI / 2);
-  const m = new THREE.Mesh(geo, mat);
-  m.position.set(x, 0, z);
-  m.scale.set(...escala);
-  m.castShadow = true;
-  m.receiveShadow = true;
-  escena.add(m);
-  return m;
+  p.add(geo, mat, { x, z, sx: escala[0], sy: escala[1], sz: escala[2] });
 }
 
-function colinas(escena) {
+function colinas(p) {
   // Tibidabo al fondo, Montjuïc a un lado, dentro de la plataforma.
-  colina(escena, 48, -52, -70, MAT.colinaLejos, [1.25, 0.48, 0.42]);
-  colina(escena, 34, -84, -70, MAT.colinaLejos, [1, 0.42, 0.58]);
-  colina(escena, 32, -92, 30, MAT.colina, [1, 0.38, 0.85]);
-  colina(escena, 20, -68, 46, MAT.colina, [0.9, 0.3, 0.75]);
+  colina(p, 48, -52, -70, MAT.colinaLejos, [1.25, 0.48, 0.42]);
+  colina(p, 34, -84, -70, MAT.colinaLejos, [1, 0.42, 0.58]);
+  colina(p, 32, -92, 30, MAT.colina, [1, 0.38, 0.85]);
+  colina(p, 20, -68, 46, MAT.colina, [0.9, 0.3, 0.75]);
 }
 
-function calles(escena) {
+function calles(p) {
   // La Diagonal cruzando en diagonal de verdad, de Les Corts a Glòries.
-  calle(escena, -118, -58, 92, 18, 8, MAT.calleAncha);
+  callePieza(p, -118, -58, 92, 18, 8, MAT.calleAncha);
   // Gran Via, de lado a lado.
-  calle(escena, -122, 4, 118, 4, 7.5, MAT.calleAncha);
+  callePieza(p, -122, 4, 118, 4, 7.5, MAT.calleAncha);
   // Passeig de Gràcia, de la Diagonal a la plaza de Catalunya.
-  calle(escena, -25, -46, -25, 14, 8, MAT.calleAncha);
+  callePieza(p, -25, -46, -25, 14, 8, MAT.calleAncha);
   // La Rambla, de Catalunya a Colón.
-  calle(escena, -18, 12, -24, 46, 6, MAT.calle);
+  callePieza(p, -18, 12, -24, 46, 6, MAT.calle);
   // Paseo del Arc de Triomf hacia la Ciutadella.
-  calle(escena, 38, 6, 38, 34, 6, MAT.acera);
+  callePieza(p, 38, 6, 38, 34, 6, MAT.acera);
   // Ronda litoral y Meridiana como ejes secundarios.
-  calle(escena, -70, 38, 112, 22, 5, MAT.calle);
-  calle(escena, 66, -70, 80, 16, 5.5, MAT.calle);
+  callePieza(p, -70, 38, 112, 22, 5, MAT.calle);
+  callePieza(p, 66, -70, 80, 16, 5.5, MAT.calle);
 }
 
 // Manzana del Eixample: octógono con chaflán, unidad para instanciar.
@@ -105,8 +112,8 @@ const HUECOS = [
   // [x, z, radio] donde va un hito y no debe plantar relleno
   [42, -38, 15], // Sagrada Família
   [80, -6, 13], // Torre Glòries
-  [-28, -27, 11], // La Pedrera
-  [-21, -7, 9], // Casa Batlló
+  [-35.6, -44, 13], // La Pedrera, manzana noroeste del Passeig de Gràcia
+  [-16, -7, 9], // Casa Batlló, manzana este del Passeig de Gràcia
   [38, 18, 10], // Arc de Triomf
   [-4, 24, 12], // Catedral
   [25, 35, 11], // Santa Maria del Mar
@@ -158,6 +165,36 @@ function eixample(escena) {
   manzanas.receiveShadow = true;
   patios.receiveShadow = true;
   escena.add(manzanas, patios);
+
+  // Azoteas fase 2: cornisa perimetral, casetón de escalera y chimeneas,
+  // todo instanciado. Fase 3: la cornisa llevará piedra y el casetón, teja.
+  const cornisas = new THREE.InstancedMesh(geometriaManzana(), MAT.piedraOscura, sitios.length);
+  const casetones = new THREE.InstancedMesh(new THREE.BoxGeometry(2.2, 1.5, 2.6), MAT.heroeClaro, sitios.length);
+  const chimeneaGeo = new THREE.CylinderGeometry(0.32, 0.42, 1.7, 8);
+  chimeneaGeo.translate(0, 0.85, 0);
+  const chimeneas = new THREE.InstancedMesh(chimeneaGeo, MAT.ladrillo, sitios.length * 2);
+  sitios.forEach((s, i) => {
+    dummy.position.set(s.x, s.h - 0.22, s.z);
+    dummy.scale.set(1.045, 0.3, 1.045);
+    dummy.rotation.set(0, 0, 0);
+    dummy.updateMatrix();
+    cornisas.setMatrixAt(i, dummy.matrix);
+    const ang = s.tono * Math.PI * 2;
+    dummy.position.set(s.x + Math.cos(ang) * 2.6, s.h + 0.75, s.z + Math.sin(ang) * 2.6);
+    dummy.scale.set(1, 1, 1);
+    dummy.rotation.set(0, ang, 0);
+    dummy.updateMatrix();
+    casetones.setMatrixAt(i, dummy.matrix);
+    for (let k = 0; k < 2; k++) {
+      const a2 = ang + 2.2 + k * 2.6;
+      dummy.position.set(s.x + Math.cos(a2) * 3.6, s.h, s.z + Math.sin(a2) * 3.6);
+      dummy.rotation.set(0, 0, 0);
+      dummy.updateMatrix();
+      chimeneas.setMatrixAt(i * 2 + k, dummy.matrix);
+    }
+  });
+  casetones.castShadow = true;
+  escena.add(cornisas, casetones, chimeneas);
 }
 
 function ciutatVella(escena) {
@@ -232,12 +269,26 @@ function arboles(escena) {
   });
   arbolado.castShadow = true;
   escena.add(arbolado);
+  const troncoGeo = new THREE.CylinderGeometry(0.16, 0.26, 2.4, 7);
+  troncoGeo.translate(0, 1.2, 0);
+  const troncos = new THREE.InstancedMesh(troncoGeo, MAT.tronco, sitios.length);
+  sitios.forEach(([x, z], i) => {
+    dummy.position.set(x, 0, z);
+    dummy.scale.set(1, 1, 1);
+    dummy.rotation.set(0, 0, 0);
+    dummy.updateMatrix();
+    troncos.setMatrixAt(i, dummy.matrix);
+  });
+  escena.add(troncos);
 }
 
 export function construirCiudad(escena) {
-  base(escena);
-  colinas(escena);
-  calles(escena);
+  // Base, colinas y calles fusionadas por material: unas pocas llamadas.
+  const p = new Piezas();
+  base(p);
+  colinas(p);
+  calles(p);
+  p.construir(escena);
   eixample(escena);
   ciutatVella(escena);
   arboles(escena);

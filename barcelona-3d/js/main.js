@@ -1,4 +1,4 @@
-// Experimento 02 · Barcelona 3D — fase 1: estructura en gris.
+// Experimento 02 · Barcelona 3D — fase 2: geometría detallada en gris.
 // Escena, cámara orbital con límites, luz provisional, etiquetas y ficha.
 import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
@@ -38,7 +38,7 @@ controles.autoRotate = !reducido;
 controles.autoRotateSpeed = 0.45;
 controles.update();
 
-// Luz provisional de la fase 1: sol con sombras suaves + relleno de cielo.
+// Luz provisional (la de tres momentos es la fase 4): sol con sombras suaves + relleno de cielo.
 escena.add(new THREE.HemisphereLight(0xdcebe4, 0xcbb894, 0.95));
 const sol = new THREE.DirectionalLight(0xfff1da, 2.6);
 sol.position.set(90, 135, 55);
