@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Experimento 02 · Barcelona 3D — lab de webcode</title>
+<meta name="description" content="Fase 1 del experimento 02 del laboratorio de webcode: estructura en gris de una Barcelona en miniatura con Three.js, para revisar la composición.">
+<link rel="stylesheet" href="./style.css">
+<script type="importmap">
+{
+  "imports": {
+    "three": "https://cdn.jsdelivr.net/npm/three@0.188.0/build/three.module.js",
+    "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.188.0/examples/jsm/"
+  }
+}
+</script>
+</head>
+<body>
+<main id="escena" aria-label="Barcelona en miniatura en 3D, estructura en gris de la fase 1. Arrastra para girar, usa la rueda o pellizca para acercar."></main>
+
+<header class="panel panel-titulo">
+  <p class="logo">webcode<span class="logo-lab"> lab</span></p>
+  <h1>Experimento 02 · Barcelona 3D</h1>
+  <p class="distintivo">Fase 1 · estructura en gris</p>
+  <p class="ayuda">Arrastra para girar · rueda o pellizco para acercar · toca un edificio para ver su nombre. Esto es solo la composición: sin texturas ni detalle todavía.</p>
+</header>
+
+<nav class="panel panel-controles" aria-label="Controles de la escena">
+  <button type="button" id="btn-inicial">Vista inicial</button>
+  <button type="button" id="btn-cenital">Cenital</button>
+  <button type="button" id="btn-etiquetas" aria-pressed="true">Etiquetas</button>
+</nav>
+
+<div id="etiquetas" aria-hidden="true"></div>
+
+<aside id="ficha" class="panel ficha" hidden>
+  <button type="button" id="ficha-cerrar" aria-label="Cerrar ficha">×</button>
+  <h2 id="ficha-nombre"></h2>
+  <p id="ficha-dato"></p>
+</aside>
+
+<p id="cargando" class="cargando">Montando la ciudad…</p>
+
+<script type="module" src="./js/main.js"></script>
+</body>
+</html>

@@ -22,6 +22,15 @@ Mantén ese `noindex` en cualquier experimento que se publique aquí.
   colinas, suelo y mar, ciudad y primer plano se desplazan a distinta
   velocidad, más un tilt 3D suave en CSS sobre el SVG, sin Three.js;
   respeta `prefers-reduced-motion`.
+- **02 · Barcelona 3D** (`barcelona-3d/`): la ciudad en miniatura en 3D con
+  Three.js 0.188.0 por módulos ES desde CDN, sin build. Diorama comprimido
+  —posiciones relativas reales, distancias acortadas— con manzanas del
+  Eixample con chaflán, la Diagonal, el mar, Montjuïc y el Tibidabo, y los
+  edificios emblemáticos como siluetas. Se construye por fases: estructura,
+  geometría de cada hito, texturas, iluminación, detalle y rendimiento.
+  **Fase 1 (actual): estructura en gris** para revisar la composición, con
+  cámara orbital con límites, etiquetas de cada hito y ficha al tocarlo;
+  respeta `prefers-reduced-motion`.
 
 ## Despliegue
 
