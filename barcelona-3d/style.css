@@ -93,6 +93,7 @@ button {
   font: inherit;
   font-size: 0.88rem;
   font-weight: 600;
+  min-height: 44px;
   padding: 8px 14px;
   border-radius: 999px;
   border: 1px solid var(--arena);
@@ -112,7 +113,9 @@ button:focus-visible { outline: 3px solid var(--mostaza); outline-offset: 2px; }
 
 .etiqueta {
   position: absolute;
-  transform: translate(-50%, calc(-100% - 12px));
+  left: 0;
+  top: 0;
+  will-change: transform;
   padding: 1px 8px 2px;
   border-radius: 999px;
   background: rgb(30 70 52 / 0.82);
@@ -176,6 +179,8 @@ button:focus-visible { outline: 3px solid var(--mostaza); outline-offset: 2px; }
 .cargando.oculto { display: none; }
 
 @media (max-width: 640px) {
+  .panel-controles { bottom: max(14px, env(safe-area-inset-bottom)); }
+  .panel-titulo { top: max(14px, env(safe-area-inset-top)); }
   .panel-titulo { max-width: calc(100vw - 28px); padding: 10px 12px; }
   h1 { font-size: 1.1rem; }
   .ayuda { display: none; }

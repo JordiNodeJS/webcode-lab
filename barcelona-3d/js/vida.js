@@ -479,6 +479,7 @@ function crearBarcos(escena, rng) {
 
   const goleta = new THREE.Mesh(geometriaGoleta(), materialVida({ roughness: 0.62 }));
   goleta.frustumCulled = false;
+  goleta.userData.movil = true; // main.js no le congela la matriz (fase 6)
   escena.add(goleta);
   const paseoGoleta = { cx: -22, cz: 54, rx: 14.5, rz: 3.8, velocidad: 0.055, fase: 0.6 };
   return { barcos, malla, goleta, paseoGoleta };
@@ -546,7 +547,8 @@ function crearSombrillas(escena, rng) {
     malla.setMatrixAt(i, dummy.matrix);
     malla.setColorAt(i, color.set(colores[Math.floor(rng() * colores.length)]));
   });
-  malla.castShadow = true;
+  // Sin sombra propia (fase 6): 23 sombrillas no justifican un pase de
+  // sombras; el bañista de al lado ya marca el sitio.
   escena.add(malla);
   return sitios;
 }

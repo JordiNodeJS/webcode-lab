@@ -1,24 +1,46 @@
-// Experimento 02 · Barcelona 3D — fase 5: vida y detalle fino.
-// Escena, cámara orbital con límites, tres momentos del día, etiquetas y ficha.
+// Experimento 02 · Barcelona 3D — fase 6: rendimiento y móvil.
+// Escena, cámara orbital con límites, tres momentos del día, etiquetas y
+// ficha. Rendimiento: estáticos fusionados por material (fusion.js),
+// pixelRatio con tope según dispositivo y ajuste dinámico si los FPS
+// caen, pausa total con la pestaña oculta y etiquetas por transform.
 import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { construirCiudad } from './ciudad.js';
 import { construirHeroes } from './heroes.js';
 import { crearIluminacion } from './iluminacion.js';
 import { crearVida } from './vida.js';
+import { fusionarEstaticos } from './fusion.js';
 
 const contenedor = document.getElementById('escena');
 const cargando = document.getElementById('cargando');
 const reducido = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
-renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+// Móvil modesto: pantalla estrecha, puntero grueso o poca memoria
+// declarada. Ahí el tope de píxeles baja a 1,5 (en un móvil con DPR 3 eso
+// es la cuarta parte de píxeles que a resolución nativa).
+const esMovil = window.innerWidth < 820
+  || window.matchMedia('(pointer: coarse)').matches
+  || (navigator.deviceMemory && navigator.deviceMemory <= 4);
+const TOPE_PIXELES = esMovil ? 1.5 : 2;
+// Escalones de resolución dinámica, de mejor a peor. Solo se baja si los
+// FPS caen de verdad y se sube con histéresis para no oscilar.
+const ESCALONES = [...new Set([Math.min(window.devicePixelRatio || 1, TOPE_PIXELES), 1.25, 1])]
+  .sort((a, b) => b - a);
+let escalon = 0;
+const pixelRatio = () => ESCALONES[escalon];
+
+const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, powerPreference: 'high-performance' });
+renderer.setPixelRatio(pixelRatio());
 renderer.setSize(window.innerWidth, window.innerHeight);
 renderer.shadowMap.enabled = true;
 renderer.shadowMap.type = THREE.PCFSoftShadowMap;
 renderer.outputColorSpace = THREE.SRGBColorSpace;
 renderer.toneMapping = THREE.ACESFilmicToneMapping;
 renderer.toneMappingExposure = 1.02;
+renderer.domElement.tabIndex = 0;
+renderer.domElement.setAttribute('aria-label',
+  'Barcelona en miniatura en 3D. Arrastra o usa las flechas para girar, '
+  + 'rueda o pellizco para acercar, toca un edificio para ver su nombre.');
 contenedor.appendChild(renderer.domElement);
 
 const escena = new THREE.Scene();
@@ -46,15 +68,30 @@ const hitos = construirHeroes(escena);
 // Iluminación de tres momentos (día al arrancar), cielo, mar con shader,
 // farolas y emisivos nocturnos. Se crea tras la ciudad para sustituir el
 // material del mar por su shader.
-const iluminacion = crearIluminacion(escena, renderer, { reducido });
-iluminacion.redimensionar(Math.min(window.devicePixelRatio, 2));
+const iluminacion = crearIluminacion(escena, renderer, { reducido, esMovil });
+iluminacion.redimensionar(pixelRatio());
+
+// Fusión global de estáticos: ciudad y héroes pasan de ~114 meshes a un
+// mesh por material y sombra. La vida se crea después y no se toca.
+fusionarEstaticos(escena, hitos);
 
 // Vida de la fase 5: tráfico, peatones, barcos, sombrillas y gaviotas.
 // Los faros siguen la intensidad de luces del momento del día.
 const vida = crearVida(escena, { reducido });
-vida.redimensionar(Math.min(window.devicePixelRatio, 2));
+vida.redimensionar(pixelRatio());
 
-// Etiquetas HTML proyectadas sobre cada hito.
+// Todo lo que no se mueve deja de recalcular su matriz cada frame. La
+// goleta es el único mesh suelto que se desplaza; los instanciados de la
+// vida mueven instancias, no el objeto.
+escena.traverse((obj) => {
+  if ((obj.isMesh || obj.isPoints || obj.isGroup) && !obj.userData.movil) {
+    obj.matrixAutoUpdate = false;
+  }
+});
+escena.updateMatrixWorld(true);
+
+// Etiquetas HTML proyectadas sobre cada hito. Se colocan con transform
+// (sin layout) y solo se recalculan cuando la cámara o la ventana cambian.
 const capaEtiquetas = document.getElementById('etiquetas');
 let etiquetasVisibles = true;
 for (const hito of hitos) {
@@ -63,9 +100,24 @@ for (const hito of hitos) {
   el.textContent = hito.nombre;
   capaEtiquetas.appendChild(el);
   hito.elemento = el;
+  hito.colocada = { el, x: 0, y: 0, ancho: hito.nombre.length * 6.8 + 18 };
 }
 const proyectado = new THREE.Vector3();
+const camaraAnterior = new THREE.Vector3(Infinity, 0, 0);
+const giroAnterior = new THREE.Quaternion();
+let anchoAnterior = 0;
+let altoAnterior = 0;
+let etiquetasSucias = true;
 function actualizarEtiquetas() {
+  const camaraQuieta = camara.position.equals(camaraAnterior)
+    && camara.quaternion.equals(giroAnterior)
+    && window.innerWidth === anchoAnterior && window.innerHeight === altoAnterior;
+  if (camaraQuieta && !etiquetasSucias) return;
+  etiquetasSucias = false;
+  camaraAnterior.copy(camara.position);
+  giroAnterior.copy(camara.quaternion);
+  anchoAnterior = window.innerWidth;
+  altoAnterior = window.innerHeight;
   // Cada etiqueta se ancla justo sobre su edificio (con tallo guía en CSS)
   // y un relajado en pantalla las separa si dos caen encima en esta vista.
   const colocadas = [];
@@ -78,12 +130,9 @@ function actualizarEtiquetas() {
     const detras = proyectado.z > 1 || proyectado.z < -1;
     hito.elemento.style.display = detras ? 'none' : 'block';
     if (!detras) {
-      colocadas.push({
-        el: hito.elemento,
-        x: (proyectado.x * 0.5 + 0.5) * window.innerWidth,
-        y: (-proyectado.y * 0.5 + 0.5) * window.innerHeight,
-        ancho: hito.nombre.length * 6.8 + 18,
-      });
+      hito.colocada.x = (proyectado.x * 0.5 + 0.5) * window.innerWidth;
+      hito.colocada.y = (-proyectado.y * 0.5 + 0.5) * window.innerHeight;
+      colocadas.push(hito.colocada);
     }
   }
   for (let pasada = 0; pasada < 4; pasada++) {
@@ -103,12 +152,12 @@ function actualizarEtiquetas() {
     }
   }
   for (const c of colocadas) {
-    c.el.style.left = `${c.x}px`;
-    c.el.style.top = `${c.y}px`;
+    c.el.style.transform = `translate3d(${c.x.toFixed(1)}px, ${c.y.toFixed(1)}px, 0) translate(-50%, calc(-100% - 12px))`;
   }
 }
 
 // Ficha simple al tocar un hito (sin confundir el toque con el arrastre).
+// El raycast va contra los proxies invisibles que deja fusion.js.
 const ficha = document.getElementById('ficha');
 const fichaNombre = document.getElementById('ficha-nombre');
 const fichaDato = document.getElementById('ficha-dato');
@@ -116,6 +165,7 @@ document.getElementById('ficha-cerrar').addEventListener('click', () => { ficha.
 
 const raycaster = new THREE.Raycaster();
 const puntero = new THREE.Vector2();
+const proxies = hitos.map((h) => h.grupo);
 let inicioToque = null;
 renderer.domElement.addEventListener('pointerdown', (e) => {
   inicioToque = [e.clientX, e.clientY];
@@ -129,7 +179,7 @@ renderer.domElement.addEventListener('pointerup', (e) => {
   if (movido > 6) return; // era un arrastre, no un toque
   puntero.set((e.clientX / window.innerWidth) * 2 - 1, -(e.clientY / window.innerHeight) * 2 + 1);
   raycaster.setFromCamera(puntero, camara);
-  const impactos = raycaster.intersectObjects(hitos.map((h) => h.grupo), true);
+  const impactos = raycaster.intersectObjects(proxies, true);
   const hito = impactos[0]?.object.userData.hito;
   if (hito) {
     fichaNombre.textContent = hito.nombre;
@@ -138,6 +188,26 @@ renderer.domElement.addEventListener('pointerup', (e) => {
   } else {
     ficha.hidden = true;
   }
+});
+
+// Teclado: flechas giran alrededor del objetivo, +/- acercan y alejan.
+renderer.domElement.addEventListener('keydown', (e) => {
+  const paso = 0.12;
+  const desplazamiento = new THREE.Vector3().subVectors(camara.position, controles.target);
+  if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') {
+    desplazamiento.applyAxisAngle(new THREE.Vector3(0, 1, 0),
+      e.key === 'ArrowLeft' ? paso : -paso);
+  } else if (e.key === '+' || e.key === '=') {
+    desplazamiento.multiplyScalar(0.88);
+  } else if (e.key === '-') {
+    desplazamiento.multiplyScalar(1.14);
+  } else {
+    return;
+  }
+  e.preventDefault();
+  controles.autoRotate = false;
+  camara.position.copy(controles.target).add(desplazamiento);
+  controles.update();
 });
 
 // Botones de vista y de etiquetas.
@@ -152,6 +222,7 @@ document.getElementById('btn-cenital').addEventListener('click', () => irA(VISTA
 const btnEtiquetas = document.getElementById('btn-etiquetas');
 btnEtiquetas.addEventListener('click', () => {
   etiquetasVisibles = !etiquetasVisibles;
+  etiquetasSucias = true;
   btnEtiquetas.setAttribute('aria-pressed', String(etiquetasVisibles));
 });
 
@@ -166,18 +237,49 @@ for (const boton of botonesMomento) {
   });
 }
 
-window.addEventListener('resize', () => {
+function aplicarTamano() {
   camara.aspect = window.innerWidth / window.innerHeight;
   camara.updateProjectionMatrix();
-  renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+  renderer.setPixelRatio(pixelRatio());
   renderer.setSize(window.innerWidth, window.innerHeight);
-  iluminacion.redimensionar(Math.min(window.devicePixelRatio, 2));
-  vida.redimensionar(Math.min(window.devicePixelRatio, 2));
-});
+  iluminacion.redimensionar(pixelRatio());
+  vida.redimensionar(pixelRatio());
+  etiquetasSucias = true;
+}
+window.addEventListener('resize', aplicarTamano);
 
-let primerFotograma = true;
+// Resolución dinámica honesta: si la media de FPS se queda por debajo de
+// 45 durante unos segundos, baja un escalón de píxeles; si sobra fluidez
+// (>58) durante un buen rato, vuelve a subir. Enfriamiento entre cambios
+// para que no oscile. Nunca se quitan héroes, vida ni momentos.
+let fpsMedia = 60;
+let ultimoCambioResolucion = performance.now();
+function vigilarResolucion(ahora, dt) {
+  if (dt <= 0 || dt > 0.25) return;
+  fpsMedia += ((1 / dt) - fpsMedia) * 0.04;
+  if (ahora - ultimoCambioResolucion < 4000) return;
+  if (fpsMedia < 45 && escalon < ESCALONES.length - 1) {
+    escalon++;
+    ultimoCambioResolucion = ahora;
+    aplicarTamano();
+  } else if (fpsMedia > 58 && escalon > 0 && ahora - ultimoCambioResolucion > 12000) {
+    escalon--;
+    ultimoCambioResolucion = ahora;
+    aplicarTamano();
+  }
+}
+
+// Pausa total con la pestaña oculta o la escena fuera de pantalla: ni
+// render ni simulación, y al volver el reloj arranca de cero (sin salto).
+let enPantalla = true;
+let animando = false;
 let ultimoInstante = performance.now();
+let primerFotograma = true;
 function animar() {
+  if (!enPantalla || document.hidden) {
+    animando = false;
+    return;
+  }
   requestAnimationFrame(animar);
   // El desplazamiento no puede perder la ciudad.
   controles.target.x = THREE.MathUtils.clamp(controles.target.x, -110, 110);
@@ -185,9 +287,9 @@ function animar() {
   controles.target.z = THREE.MathUtils.clamp(controles.target.z, -85, 80);
   controles.update();
   const ahora = performance.now();
-  // dt recortado: al volver de otra pestaña la vida no da un salto.
   const dt = Math.min(0.05, (ahora - ultimoInstante) / 1000);
   ultimoInstante = ahora;
+  vigilarResolucion(ahora, dt);
   iluminacion.actualizar(ahora / 1000, ahora);
   vida.actualizar(dt, iluminacion.luces);
   renderer.render(escena, camara);
@@ -197,4 +299,16 @@ function animar() {
     cargando.classList.add('oculto');
   }
 }
-animar();
+function arrancar() {
+  if (animando || !enPantalla || document.hidden) return;
+  animando = true;
+  ultimoInstante = performance.now();
+  fpsMedia = 60;
+  requestAnimationFrame(animar);
+}
+document.addEventListener('visibilitychange', arrancar);
+new IntersectionObserver((entradas) => {
+  enPantalla = entradas[0].isIntersecting;
+  arrancar();
+}).observe(renderer.domElement);
+arrancar();

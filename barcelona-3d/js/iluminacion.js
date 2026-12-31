@@ -361,7 +361,7 @@ const FOCOS = [
   [MAT.ceramica, 0.04],
 ];
 
-export function crearIluminacion(escena, renderer, { reducido = false } = {}) {
+export function crearIluminacion(escena, renderer, { reducido = false, esMovil = false } = {}) {
   escena.fog = new THREE.Fog(0xe9dfca, 330, 640);
 
   const hemisferio = new THREE.HemisphereLight(0xdcebe4, 0xcbb894, 0.95);
@@ -373,8 +373,11 @@ export function crearIluminacion(escena, renderer, { reducido = false } = {}) {
   // sombras suaves nocturnas dan volumen sin coste extra.
   const sol = new THREE.DirectionalLight(0xfff1da, 2.6);
   sol.castShadow = true;
+  // Criterio de móvil fiable (fase 6): lo decide main.js con ancho,
+  // puntero grueso y memoria declarada; sin window (Node) se asume
+  // escritorio salvo que se pase esMovil.
   const anchoPantalla = typeof window !== 'undefined' ? window.innerWidth : 1280;
-  const ladoMapa = anchoPantalla < 700 ? 1024 : 2048;
+  const ladoMapa = (esMovil || anchoPantalla < 700) ? 1024 : 2048;
   sol.shadow.mapSize.set(ladoMapa, ladoMapa);
   sol.shadow.camera.left = -160;
   sol.shadow.camera.right = 160;

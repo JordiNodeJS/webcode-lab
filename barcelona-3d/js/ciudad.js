@@ -294,7 +294,8 @@ function eixample(escena) {
       chimeneas.setMatrixAt(i * 2 + k, dummy.matrix);
     }
   });
-  casetones.castShadow = true;
+  // Casetones sin sombra propia (fase 6): detalle de azotea, la manzana
+  // ya proyecta la suya.
   escena.add(cornisas, casetones, chimeneas);
 }
 
