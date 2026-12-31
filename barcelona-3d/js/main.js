@@ -1,4 +1,4 @@
-// Experimento 02 · Barcelona 3D — fase 6: rendimiento y móvil.
+// Experimento 02 · Barcelona 3D — experimento cerrado del laboratorio.
 // Escena, cámara orbital con límites, tres momentos del día, etiquetas y
 // ficha. Rendimiento: estáticos fusionados por material (fusion.js),
 // pixelRatio con tope según dispositivo y ajuste dinámico si los FPS
@@ -75,7 +75,7 @@ iluminacion.redimensionar(pixelRatio());
 // mesh por material y sombra. La vida se crea después y no se toca.
 fusionarEstaticos(escena, hitos);
 
-// Vida de la fase 5: tráfico, peatones, barcos, sombrillas y gaviotas.
+// Vida en miniatura: tráfico, peatones, barcos, sombrillas y gaviotas.
 // Los faros siguen la intensidad de luces del momento del día.
 const vida = crearVida(escena, { reducido });
 vida.redimensionar(pixelRatio());

@@ -25,12 +25,22 @@ Mantén ese `noindex` en cualquier experimento que se publique aquí.
 - **02 · Barcelona 3D** (`barcelona-3d/`): la ciudad en miniatura en 3D con
   Three.js 0.188.0 por módulos ES desde CDN, sin build. Diorama comprimido
   —posiciones relativas reales, distancias acortadas— con manzanas del
-  Eixample con chaflán, la Diagonal, el mar, Montjuïc y el Tibidabo, y los
-  edificios emblemáticos como siluetas. Se construye por fases: estructura,
-  geometría de cada hito, texturas, iluminación, detalle y rendimiento.
-  **Fase 1 (actual): estructura en gris** para revisar la composición, con
-  cámara orbital con límites, etiquetas de cada hito y ficha al tocarlo;
-  respeta `prefers-reduced-motion`.
+  Eixample con chaflán, Ciutat Vella, la Diagonal, el puerto y la playa,
+  Montjuïc y el Tibidabo, y quince edificios emblemáticos modelados pieza
+  a pieza: Sagrada Família, Casa Batlló, La Pedrera, Torre Glòries, Hotel
+  W, Arc de Triomf, Catedral, Santa Maria del Mar, Palau de la Música,
+  Tibidabo y Torre de Collserola, castillo de Montjuïc, Colón, torres
+  Mapfre y Arts y el pez de Gehry. Texturas híbridas: materiales generados
+  sin luz cocida (piedra de la Sagrada y la Pedrera, ladrillo del Arc,
+  trencadís de Batlló) en atlas WebP en base64, porque el conector de
+  GitHub solo sube texto, y fachadas de relleno procedurales por código.
+  Día, atardecer y noche con transición, cielo y mar con shader, ventanas
+  y farolas encendidas, y vida en miniatura: tráfico con taxis y
+  autobuses, peatones, veleros y una goleta en el puerto. Etiquetas
+  ancladas a cada edificio y ficha al tocarlo; respeta
+  `prefers-reduced-motion` y ajusta la resolución en móvil. Experimento
+  cerrado; llevarlo a webcode.es queda como paso siguiente, con su propio
+  análisis de encaje.
 
 - **03 · Titanic** (`titanic/`): scrolltelling interactivo en español sobre
   el hundimiento, en estilo Vintage Engraving Collage. Diez escenas fijas
