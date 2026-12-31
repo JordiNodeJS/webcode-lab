@@ -1,7 +1,8 @@
-// Experimento 02 · Barcelona 3D — fase 2: geometría detallada en gris.
+// Experimento 02 · Barcelona 3D — fase 3: texturas, ciudad a color de día.
 // Escena, cámara orbital con límites, luz provisional, etiquetas y ficha.
 import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 import { construirCiudad } from './ciudad.js';
 import { construirHeroes } from './heroes.js';
 
@@ -14,12 +15,18 @@ renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
 renderer.setSize(window.innerWidth, window.innerHeight);
 renderer.shadowMap.enabled = true;
 renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+renderer.outputColorSpace = THREE.SRGBColorSpace;
 renderer.toneMapping = THREE.ACESFilmicToneMapping;
-renderer.toneMappingExposure = 1.05;
+renderer.toneMappingExposure = 1.02;
 contenedor.appendChild(renderer.domElement);
 
 const escena = new THREE.Scene();
 escena.fog = new THREE.Fog(0xe9dfca, 330, 640);
+// Entorno neutro para que cristal y metal reflejen algo real (la luz de
+// tres momentos con cielo propio es la fase 4).
+const pmrem = new THREE.PMREMGenerator(renderer);
+escena.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
+escena.environmentIntensity = 0.5;
 
 const camara = new THREE.PerspectiveCamera(42, window.innerWidth / window.innerHeight, 0.5, 1200);
 const VISTA_INICIAL = { pos: new THREE.Vector3(98, 76, 168), objetivo: new THREE.Vector3(-4, 7, -8) };
@@ -38,7 +45,7 @@ controles.autoRotate = !reducido;
 controles.autoRotateSpeed = 0.45;
 controles.update();
 
-// Luz provisional (la de tres momentos es la fase 4): sol con sombras suaves + relleno de cielo.
+// Luz de día provisional (la de tres momentos es la fase 4): sol con sombras suaves + relleno de cielo.
 escena.add(new THREE.HemisphereLight(0xdcebe4, 0xcbb894, 0.95));
 const sol = new THREE.DirectionalLight(0xfff1da, 2.6);
 sol.position.set(90, 135, 55);

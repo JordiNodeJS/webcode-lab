@@ -1,10 +1,10 @@
-// Base del diorama y ciudad de relleno (fase 2: azoteas con cornisa,
-// casetones y chimeneas instanciados; composición de la fase 1 intacta).
+// Base del diorama y ciudad de relleno (fase 3: fachadas procedurales por
+// variante, suelo a color con marcas viales; composición intacta).
 // Coordenadas: x+ hacia el Besòs (Glòries), x- hacia el Llobregat (Montjuïc),
 // z+ hacia el mar, z- hacia el interior (Tibidabo). Diorama comprimido:
 // posiciones relativas reales, distancias acortadas.
 import * as THREE from 'three';
-import { MAT, Piezas, mulberry32, distanciaSegmento } from './materiales.js';
+import { MAT, FACHADA_EIXAMPLE, FACHADA_VELLA, desplazamientoVariante, Piezas, mulberry32, distanciaSegmento } from './materiales.js';
 
 export const ANCHO = 250;
 export const FONDO = 180;
@@ -19,6 +19,9 @@ function sueloPieza(p, puntos, mat, y) {
   const shape = new THREE.Shape(puntos.map(([px, pz]) => new THREE.Vector2(px, -pz)));
   const geo = new THREE.ShapeGeometry(shape);
   geo.rotateX(-Math.PI / 2);
+  // UV a tamaño físico: una repetición de textura cada 4 unidades.
+  const uv = geo.attributes.uv;
+  for (let i = 0; i < uv.count; i++) uv.setXY(i, uv.getX(i) / 4, uv.getY(i) / 4);
   p.add(geo, mat, { y });
 }
 
@@ -54,6 +57,8 @@ function base(p) {
 // Colina como semiesfera apoyada en el suelo: nunca sobresale bajo la plataforma.
 function colina(p, r, x, z, mat, escala) {
   const geo = new THREE.SphereGeometry(r, 28, 14, 0, Math.PI * 2, 0, Math.PI / 2);
+  const uv = geo.attributes.uv;
+  for (let i = 0; i < uv.count; i++) uv.setXY(i, uv.getX(i) * 14, uv.getY(i) * 6);
   p.add(geo, mat, { x, z, sx: escala[0], sy: escala[1], sz: escala[2] });
 }
 
@@ -81,6 +86,49 @@ function calles(p) {
   callePieza(p, 66, -70, 80, 16, 5.5, MAT.calle);
 }
 
+// Marcas viales: pasos de cebra, carriles bici y líneas discontinuas.
+// Todo fusionado por material en el mismo colector de piezas.
+function pasoCebra(p, x, z, ry, ancho = 7) {
+  for (let i = -2; i <= 2; i++) {
+    const dx = Math.cos(ry) * i * 1.35;
+    const dz = -Math.sin(ry) * i * 1.35;
+    p.caja(0.85, 0.06, ancho, x + dx, z + dz, MAT.marcaVial, { y: 0.13, ry });
+  }
+}
+
+function lineaDiscontinua(p, x1, z1, x2, z2) {
+  const largo = Math.hypot(x2 - x1, z2 - z1);
+  const n = Math.floor(largo / 6);
+  const ry = -Math.atan2(z2 - z1, x2 - x1);
+  for (let i = 0; i < n; i++) {
+    const t = (i + 0.5) / n;
+    p.caja(2.6, 0.06, 0.32, x1 + (x2 - x1) * t, z1 + (z2 - z1) * t, MAT.marcaVial, { y: 0.13, ry });
+  }
+}
+
+function marcas(p) {
+  // Carriles bici pegados a la Diagonal y a la Gran Via.
+  callePieza(p, -112, -53.5, 86, 21.5, 1.7, MAT.carrilBici, 0.13);
+  callePieza(p, -118, 8.6, 112, 8.6, 1.7, MAT.carrilBici, 0.13);
+  callePieza(p, -20.4, -42, -20.4, 12, 1.5, MAT.carrilBici, 0.13);
+  // Líneas centrales discontinuas de los ejes principales.
+  lineaDiscontinua(p, -114, -56.5, 88, 16.5);
+  lineaDiscontinua(p, -120, 4, 116, 4);
+  lineaDiscontinua(p, -25, -44, -25, 12);
+  lineaDiscontinua(p, -68, 38, 110, 22);
+  // Pasos de cebra en los cruces con más lectura.
+  pasoCebra(p, -25, -14, 0, 7.5); // Passeig de Gràcia
+  pasoCebra(p, -25, 10.5, 0, 7.5);
+  pasoCebra(p, -31.5, 4, Math.PI / 2, 7); // Gran Via x Passeig
+  pasoCebra(p, 38, 4, Math.PI / 2, 7); // Gran Via x paseo del Arc
+  pasoCebra(p, 66, 4, Math.PI / 2, 7);
+  pasoCebra(p, -21, 30, 0.1, 5.5); // Rambla
+  pasoCebra(p, 52, 31, -0.16, 5); // ronda litoral
+  pasoCebra(p, -44, 36, -0.09, 5);
+  pasoCebra(p, 24, -3.5, 0.36, 7.5); // Diagonal
+  pasoCebra(p, -58, -30, 0.36, 7.5);
+}
+
 // Manzana del Eixample: octógono con chaflán, unidad para instanciar.
 function geometriaManzana() {
   const s = 5.6; // semilado
@@ -92,6 +140,39 @@ function geometriaManzana() {
   const shape = new THREE.Shape(puntos.map(([x, z]) => new THREE.Vector2(x, -z)));
   const geo = new THREE.ExtrudeGeometry(shape, { depth: 1, bevelEnabled: false });
   geo.rotateX(-Math.PI / 2);
+  // UV para el atlas de fachada: cada cara lateral enseña la fachada entera
+  // (mitad izquierda del lienzo) y la tapa, la azotea (mitad derecha).
+  const pos = geo.attributes.position;
+  const nor = geo.attributes.normal;
+  const uv = geo.attributes.uv;
+  for (let i = 0; i < pos.count; i++) {
+    if (Math.abs(nor.getY(i)) > 0.5) {
+      uv.setXY(i, 0.5 + ((pos.getX(i) + s) / (2 * s)) * 0.5, (pos.getZ(i) + s) / (2 * s));
+    }
+  }
+  // Caras laterales: vienen en grupos de 6 vértices por arista.
+  for (let cara = 36; cara < pos.count; cara += 6) {
+    // u según la posición a lo largo de la arista, v según la altura.
+    const xs = [];
+    const zs = [];
+    for (let k = 0; k < 6; k++) {
+      xs.push(pos.getX(cara + k));
+      zs.push(pos.getZ(cara + k));
+    }
+    const x0 = Math.min(...xs);
+    const x1 = Math.max(...xs);
+    const z0 = Math.min(...zs);
+    const z1 = Math.max(...zs);
+    for (let k = 0; k < 6; k++) {
+      const t = (x1 - x0) > (z1 - z0)
+        ? (pos.getX(cara + k) - x0) / Math.max(0.001, x1 - x0)
+        : (pos.getZ(cara + k) - z0) / Math.max(0.001, z1 - z0);
+      // El chaflán enseña solo el tramo central de la fachada, sin estrujarla.
+      const arista = Math.hypot(x1 - x0, z1 - z0);
+      const u = arista < 5 ? 0.15 + t * 0.2 : t * 0.5;
+      uv.setXY(cara + k, u, pos.getY(cara + k));
+    }
+  }
   return geo;
 }
 
@@ -143,31 +224,51 @@ function eixample(escena) {
     }
   }
 
-  const manzanas = new THREE.InstancedMesh(geometriaManzana(), MAT.relleno, sitios.length);
-  const patios = new THREE.InstancedMesh(geometriaPatio(), MAT.patio, sitios.length);
+  // Fachadas procedurales por variante: la planta del lienzo casa con la
+  // altura de la manzana para que las ventanas no se estiren. Un solo
+  // InstancedMesh; la variante va como desplazamiento UV por instancia.
+  const varianteDe = (s) => {
+    if (s.tono > 0.84) return 3; // bloque moderno ocasional
+    if (s.h < 5.6) return 0;
+    if (s.h < 7.4) return 1;
+    return 2;
+  };
+  const geoManzana = geometriaManzana();
   const dummy = new THREE.Object3D();
   const color = new THREE.Color();
+  const manzanas = new THREE.InstancedMesh(geoManzana, FACHADA_EIXAMPLE, sitios.length);
+  const desplazamientos = new Float32Array(sitios.length * 2);
   sitios.forEach((s, i) => {
     dummy.position.set(s.x, 0, s.z);
     dummy.scale.set(1, s.h, 1);
     dummy.rotation.set(0, 0, 0);
     dummy.updateMatrix();
     manzanas.setMatrixAt(i, dummy.matrix);
-    // Grises cálidos con variación, sin que ninguna manzana grite.
-    color.setHSL(0.09, 0.16 + s.tono * 0.1, 0.62 + s.tono * 0.14);
+    // Tinte cálido muy suave sobre la fachada, sin que ninguna grite.
+    color.setHSL(0.09, 0.1 + s.tono * 0.08, 0.92 + s.tono * 0.08);
     manzanas.setColorAt(i, color);
-    dummy.position.y = s.h + 0.04;
+    const [dx, dy] = desplazamientoVariante(varianteDe(s));
+    desplazamientos[i * 2] = dx;
+    desplazamientos[i * 2 + 1] = dy;
+  });
+  geoManzana.setAttribute('desplazamientoFachada',
+    new THREE.InstancedBufferAttribute(desplazamientos, 2));
+  manzanas.castShadow = true;
+  manzanas.receiveShadow = true;
+  escena.add(manzanas);
+  const patios = new THREE.InstancedMesh(geometriaPatio(), MAT.patio, sitios.length);
+  sitios.forEach((s, i) => {
+    dummy.position.set(s.x, s.h + 0.04, s.z);
     dummy.scale.set(1, 1, 1);
+    dummy.rotation.set(0, 0, 0);
     dummy.updateMatrix();
     patios.setMatrixAt(i, dummy.matrix);
   });
-  manzanas.castShadow = true;
-  manzanas.receiveShadow = true;
   patios.receiveShadow = true;
-  escena.add(manzanas, patios);
+  escena.add(patios);
 
-  // Azoteas fase 2: cornisa perimetral, casetón de escalera y chimeneas,
-  // todo instanciado. Fase 3: la cornisa llevará piedra y el casetón, teja.
+  // Azoteas: cornisa de piedra, casetón revocado y chimeneas de ladrillo,
+  // todo instanciado sobre la textura de azotea de cada manzana.
   const cornisas = new THREE.InstancedMesh(geometriaManzana(), MAT.piedraOscura, sitios.length);
   const casetones = new THREE.InstancedMesh(new THREE.BoxGeometry(2.2, 1.5, 2.6), MAT.heroeClaro, sitios.length);
   const chimeneaGeo = new THREE.CylinderGeometry(0.32, 0.42, 1.7, 8);
@@ -218,18 +319,33 @@ function ciutatVella(escena) {
   }
   const geo = new THREE.BoxGeometry(1, 1, 1);
   geo.translate(0, 0.5, 0);
-  const casas = new THREE.InstancedMesh(geo, MAT.relleno, sitios.length);
+  // UV del atlas de fachada: laterales a la mitad izquierda, tapa a la derecha.
+  const uv = geo.attributes.uv;
+  const nor = geo.attributes.normal;
+  for (let i = 0; i < uv.count; i++) {
+    if (nor.getY(i) > 0.5) uv.setX(i, 0.5 + uv.getX(i) * 0.5);
+    else if (nor.getY(i) < -0.5) uv.setXY(i, 0.75, 0.5);
+    else uv.setX(i, uv.getX(i) * 0.5);
+  }
   const dummy = new THREE.Object3D();
   const color = new THREE.Color();
+  const casas = new THREE.InstancedMesh(geo, FACHADA_VELLA, sitios.length);
+  const desplazamientos = new Float32Array(sitios.length * 2);
   sitios.forEach((s, i) => {
     dummy.position.set(s.x, 0, s.z);
     dummy.scale.set(s.w, s.h, s.d);
     dummy.rotation.set(0, s.ry, 0);
     dummy.updateMatrix();
     casas.setMatrixAt(i, dummy.matrix);
-    color.setHSL(0.08, 0.2 + s.tono * 0.12, 0.55 + s.tono * 0.16);
+    color.setHSL(0.08, 0.1 + s.tono * 0.08, 0.9 + s.tono * 0.1);
     casas.setColorAt(i, color);
+    const v = s.tono > 0.88 ? 3 : s.h < 4.8 ? 1 : s.h > 6.2 ? 2 : 0;
+    const [dx, dy] = desplazamientoVariante(v);
+    desplazamientos[i * 2] = dx;
+    desplazamientos[i * 2 + 1] = dy;
   });
+  geo.setAttribute('desplazamientoFachada',
+    new THREE.InstancedBufferAttribute(desplazamientos, 2));
   casas.castShadow = true;
   casas.receiveShadow = true;
   escena.add(casas);
@@ -258,6 +374,7 @@ function arboles(escena) {
   copa.translate(0, 2.6, 0);
   const arbolado = new THREE.InstancedMesh(copa, MAT.arbol, sitios.length);
   const dummy = new THREE.Object3D();
+  const color = new THREE.Color();
   const rng = mulberry32(42);
   sitios.forEach(([x, z], i) => {
     const s = 0.8 + rng() * 0.5;
@@ -266,6 +383,8 @@ function arboles(escena) {
     dummy.rotation.set(0, rng() * Math.PI, 0);
     dummy.updateMatrix();
     arbolado.setMatrixAt(i, dummy.matrix);
+    color.setHSL(0.29 + rng() * 0.05, 0.32, 0.82 + rng() * 0.18);
+    arbolado.setColorAt(i, color);
   });
   arbolado.castShadow = true;
   escena.add(arbolado);
@@ -288,6 +407,7 @@ export function construirCiudad(escena) {
   base(p);
   colinas(p);
   calles(p);
+  marcas(p);
   p.construir(escena);
   eixample(escena);
   ciutatVella(escena);

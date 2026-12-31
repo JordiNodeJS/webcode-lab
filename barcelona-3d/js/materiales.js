@@ -1,48 +1,112 @@
-// Materiales y ayudantes compartidos (fase 2: geometría detallada en gris).
-// Grises cálidos diferenciados por tipo para leer la jerarquía de la escena;
-// el color de verdad llega en la fase 3 (texturas) y la 4 (iluminación).
-// Cada grupo de piezas declara en heroes.js qué material llevará en la fase 3,
-// y las UV se escalan a tamaño físico (una repetición cada 4 unidades) para
-// que la densidad de texel sea coherente entre piezas grandes y pequeñas.
+// Materiales y ayudantes compartidos (fase 3: texturas).
+// Sistema híbrido: PBR generados para piedra de la Sagrada, ladrillo del
+// Arc, trencadís de Batlló y piedra de La Pedrera (atlas en base64, ver
+// texturas.js); el resto, texturas procedurales dibujadas en canvas y
+// materiales físicos para cristal y metal. Las UV van a tamaño físico
+// (una repetición cada 4 unidades) para una densidad de texel coherente.
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
+import { pbrGenerado, texturaProcedural, texturaAtlasFachadas, texturaGlories } from './texturas.js';
 
 const estandar = (color, extra = {}) =>
   new THREE.MeshStandardMaterial({ color, roughness: 0.92, metalness: 0, ...extra });
 
+const fisico = (color, extra = {}) =>
+  new THREE.MeshPhysicalMaterial({
+    color, roughness: 0.16, metalness: 0, envMapIntensity: 1.15, ...extra,
+  });
+
+// Material con textura procedural repetida a tamaño físico.
+const conTextura = (nombre, color = 0xffffff, extra = {}) =>
+  estandar(color, { map: texturaProcedural(nombre), ...extra });
+
+// Material PBR generado completo (color + normal + rugosidad derivadas).
+const generado = (nombre, { repeticion = 1, color = 0xffffff, ...extra } = {}) =>
+  estandar(color, { ...pbrGenerado(nombre, { repeticion }), roughness: 1, ...extra });
+
 export const MAT = {
-  plataforma: estandar(0xb8a88f),
-  suelo: estandar(0xd8cbb2),
-  calle: estandar(0x8d8378),
-  calleAncha: estandar(0x7e7468),
-  acera: estandar(0xcbbc9e),
-  arena: estandar(0xe6d3a3),
-  mar: estandar(0x5f8f8a, { roughness: 0.35 }),
-  puerto: estandar(0x4f7d7c, { roughness: 0.35 }),
-  colina: estandar(0x8fa07e),
-  colinaLejos: estandar(0x9db08c),
+  plataforma: conTextura('hormigon', 0xcbbc9e),
+  suelo: conTextura('sueloUrbano'),
+  calle: conTextura('asfalto', 0xffffff, { roughness: 0.96 }),
+  calleAncha: conTextura('asfalto', 0xe8e2d8, { roughness: 0.96 }),
+  acera: conTextura('panot'),
+  arena: conTextura('arena'),
+  mar: fisico(0x1f6f78, { roughness: 0.1, envMapIntensity: 1.35 }),
+  puerto: fisico(0x1b5f68, { roughness: 0.13, envMapIntensity: 1.25 }),
+  colina: conTextura('colina'),
+  colinaLejos: conTextura('colina', 0xbcc9a8),
   relleno: estandar(0xffffff), // el color va por instancia
-  patio: estandar(0x7d9271),
-  arbol: estandar(0x6d8a5f),
-  heroe: estandar(0x8a7a68),
-  heroeClaro: estandar(0xa08b74),
-  piedra: estandar(0xb09a7e),
-  ladrillo: estandar(0xa96a4e),
-  tejado: estandar(0xb05c38),
-  cristal: estandar(0x7fa3ad, { roughness: 0.25, metalness: 0.1 }),
-  cristalOscuro: estandar(0x5d7f8c, { roughness: 0.25, metalness: 0.1 }),
-  dorado: estandar(0xc99a3f, { roughness: 0.5, metalness: 0.35 }),
-  oscuro: estandar(0x5f554a),
-  blanco: estandar(0xe9e0cd),
-  // Acentos contenidos de la fase 2 (siguen siendo gris cálido, no color final).
-  piedraOscura: estandar(0x8d7a63),
-  hueco: estandar(0x4a4238, { roughness: 0.6 }), // ventanas y vanos rehundidos
-  hierro: estandar(0x55483c, { roughness: 0.55, metalness: 0.45 }),
-  ceramica: estandar(0x7d9b8a, { roughness: 0.45 }), // trencadís y vidriado, apagado
-  cristalClaro: estandar(0xa8c4c6, { roughness: 0.18, metalness: 0.15 }),
-  palmera: estandar(0x74906a),
-  tronco: estandar(0x8a7358),
+  patio: conTextura('patioVerde'),
+  arbol: conTextura('colina', 0xd8e8c8, { flatShading: true }),
+  // Piedras: generadas donde la fachada es el edificio, procedurales en el resto.
+  piedraSagrada: generado('sagrada', { repeticion: 0.8, normalScale: new THREE.Vector2(0.7, 0.7) }),
+  piedraPedrera: generado('pedrera', { repeticion: 0.8, normalScale: new THREE.Vector2(0.85, 0.85) }),
+  piedra: conTextura('piedraGotica'),
+  piedraGotica: conTextura('piedraGotica', 0xe2d4ba),
+  piedraClara: generado('pedrera', { repeticion: 0.7, color: 0xf2ead6, normalScale: new THREE.Vector2(0.55, 0.55) }),
+  heroe: generado('sagrada', { repeticion: 0.8, color: 0xcdbb9e, normalScale: new THREE.Vector2(0.6, 0.6) }),
+  heroeClaro: conTextura('revoque', 0xf2e6cc),
+  ladrillo: generado('ladrillo', { repeticion: 0.55, normalScale: new THREE.Vector2(0.8, 0.8) }),
+  ceramica: generado('trencadis', { repeticion: 0.75, roughness: 0.55, normalScale: new THREE.Vector2(0.6, 0.6) }),
+  ceramicaPalau: conTextura('ceramicaPalau', 0xffffff, { roughness: 0.5 }),
+  tejado: conTextura('teja'),
+  tejadoBatllo: conTextura('escamasBatllo', 0xffffff, { roughness: 0.55 }),
+  // Cristales físicos reflectantes, cada torre con su tinte.
+  cristal: fisico(0x6fa8b8),
+  cristalW: fisico(0x5f9aa8, { roughness: 0.12, envMapIntensity: 1.4 }),
+  cristalOscuro: fisico(0x2c4a63, { roughness: 0.14, envMapIntensity: 1.3 }), // Mapfre
+  cristalArts: fisico(0x9fc4cc, { roughness: 0.18 }), // Hotel Arts
+  cristalGlories: fisico(0xffffff, { map: texturaGlories(), roughness: 0.2, envMapIntensity: 1.3 }),
+  cristalClaro: fisico(0xbcd8da, { roughness: 0.1, envMapIntensity: 1.3 }),
+  lamaAzul: fisico(0x31588f, { roughness: 0.35 }),
+  lamaTurquesa: fisico(0x2e8f8f, { roughness: 0.35 }),
+  lamaRoja: fisico(0xa83a3a, { roughness: 0.35 }),
+  dorado: estandar(0xb08a3e, { roughness: 0.38, metalness: 0.85, envMapIntensity: 1.2 }),
+  cobre: estandar(0xb87333, { roughness: 0.34, metalness: 0.9, envMapIntensity: 1.35 }),
+  oscuro: conTextura('asfalto', 0x8a8078),
+  blanco: conTextura('revoque'),
+  piedraOscura: conTextura('piedraGotica', 0xbfae94),
+  hueco: fisico(0x24333d, { roughness: 0.22, envMapIntensity: 0.9 }), // cristal de ventana
+  vidriera: estandar(0xffffff, { map: texturaProcedural('vidriera'), roughness: 0.35, emissive: 0x1c2836, emissiveIntensity: 0.55 }),
+  hierro: estandar(0x3d3630, { roughness: 0.5, metalness: 0.65 }),
+  palmera: conTextura('colina', 0xcfe0b8, { flatShading: true }),
+  tronco: estandar(0x7a5f42, { roughness: 0.98 }),
+  marcaVial: estandar(0xf4f0e4, { roughness: 0.85 }),
+  carrilBici: estandar(0x8a3a34, { roughness: 0.9 }),
+  bandera: estandar(0xffffff, { map: texturaProcedural('bandera'), roughness: 0.85 }),
 };
+
+// Fachadas de relleno: atlas 2x2 de variantes por barrio y desplazamiento
+// UV por instancia (atributo instanciado + parche de shader), para que
+// variar no multiplique llamadas de dibujo.
+function materialAtlasFachadas(variantes) {
+  const mat = estandar(0xffffff, { map: texturaAtlasFachadas(variantes), roughness: 0.94 });
+  mat.onBeforeCompile = (shader) => {
+    shader.vertexShader = 'attribute vec2 desplazamientoFachada;\n' + shader.vertexShader.replace(
+      '#include <uv_vertex>',
+      '#include <uv_vertex>\n#ifdef USE_MAP\n  vMapUv = vMapUv * vec2(0.498, 0.498) + desplazamientoFachada + vec2(0.001, 0.001);\n#endif',
+    );
+  };
+  return mat;
+}
+
+// Desplazamiento UV de cada celda del atlas (la fila 0 del lienzo queda
+// arriba, así que en UV es la mitad superior).
+export const desplazamientoVariante = (i) =>
+  [(i % 2) * 0.5, i < 2 ? 0.5 : 0];
+
+export const FACHADA_EIXAMPLE = materialAtlasFachadas([
+  ['eixample', 3, 1101],
+  ['eixample', 4, 1102],
+  ['eixample', 5, 1103],
+  ['moderno', 4, 1104],
+]);
+export const FACHADA_VELLA = materialAtlasFachadas([
+  ['vella', 4, 1201],
+  ['vella', 3, 1202],
+  ['vella', 5, 1203],
+  ['moderno', 4, 1204],
+]);
 
 // Aleatorio con semilla: la ciudad sale igual en cada visita.
 export function mulberry32(semilla) {
@@ -141,8 +205,7 @@ export function distanciaSegmento(px, pz, x1, z1, x2, z2) {
 // Piezas: acumula geometrías por material y las fusiona en un solo mesh por
 // material. Así un héroe con cientos de balcones, pináculos o lamas cuesta
 // unas pocas llamadas de dibujo. Las UV se escalan a tamaño físico al crear
-// cada pieza (repetición cada 4 unidades) pensando en las texturas de la
-// fase 3.
+// cada pieza (repetición cada 4 unidades).
 const UV_ESCALA = 1 / 4;
 
 function escalarUV(geo, su, sv) {
@@ -251,12 +314,13 @@ export class Piezas {
   // los materiales de volumen; el detalle fino (huecos, hierro, cerámica,
   // dorados, suelos y calles) recibe pero no proyecta, para que el pase de
   // sombras no duplique las llamadas de dibujo. proyectanExtra lo revierte
-  // donde el acento es el volumen (el pez dorado).
+  // donde el acento es el volumen (el pez de cobre).
   construir(padre, { proyectanExtra = [] } = {}) {
     const noProyectan = new Set([
       MAT.hueco, MAT.hierro, MAT.ceramica, MAT.dorado, MAT.cristalClaro,
       MAT.acera, MAT.suelo, MAT.mar, MAT.puerto, MAT.arena, MAT.calle,
       MAT.calleAncha, MAT.plataforma, MAT.patio, MAT.palmera, MAT.tronco, MAT.oscuro, MAT.heroe,
+      MAT.vidriera, MAT.marcaVial, MAT.carrilBici, MAT.bandera, MAT.ceramicaPalau,
     ]);
     for (const mat of proyectanExtra) noProyectan.delete(mat);
     for (const [mat, geos] of this.porMaterial) {
