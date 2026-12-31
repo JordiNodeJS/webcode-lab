@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex, nofollow">
 <title>Experimento 02 · Barcelona 3D — lab de webcode</title>
-<meta name="description" content="Fase 3 del experimento 02 del laboratorio de webcode: Barcelona en miniatura con Three.js, ciudad a color de día con texturas generadas y procedurales.">
+<meta name="description" content="Fase 4 del experimento 02 del laboratorio de webcode: Barcelona en miniatura con Three.js, con día, atardecer y noche, cielo y mar con shader.">
 <link rel="stylesheet" href="./style.css">
 <script type="importmap">
 {
@@ -17,19 +17,26 @@
 </script>
 </head>
 <body>
-<main id="escena" aria-label="Barcelona en miniatura en 3D, ciudad a color de día de la fase 3. Arrastra para girar, usa la rueda o pellizca para acercar."></main>
+<main id="escena" aria-label="Barcelona en miniatura en 3D, con día, atardecer y noche de la fase 4. Arrastra para girar, usa la rueda o pellizca para acercar."></main>
 
 <header class="panel panel-titulo">
   <p class="logo">webcode<span class="logo-lab"> lab</span></p>
   <h1>Experimento 02 · Barcelona 3D</h1>
-  <p class="distintivo">Fase 3 · texturas</p>
-  <p class="ayuda">Arrastra para girar · rueda o pellizco para acercar · toca un edificio para ver su nombre. Ciudad a color de día: piedra, ladrillo y trencadís generados, fachadas del barrio dibujadas por código.</p>
+  <p class="distintivo">Fase 4 · iluminación</p>
+  <p class="ayuda">Arrastra para girar · rueda o pellizco para acercar · toca un edificio para ver su nombre. Prueba el atardecer y la noche: ventanas encendidas, farolas y la Torre Glòries en color.</p>
 </header>
 
 <nav class="panel panel-controles" aria-label="Controles de la escena">
-  <button type="button" id="btn-inicial">Vista inicial</button>
-  <button type="button" id="btn-cenital">Cenital</button>
-  <button type="button" id="btn-etiquetas" aria-pressed="true">Etiquetas</button>
+  <div class="fila-controles" role="group" aria-label="Momento del día">
+    <button type="button" data-momento="dia" aria-pressed="true">Día</button>
+    <button type="button" data-momento="atardecer" aria-pressed="false">Atardecer</button>
+    <button type="button" data-momento="noche" aria-pressed="false">Noche</button>
+  </div>
+  <div class="fila-controles">
+    <button type="button" id="btn-inicial">Vista inicial</button>
+    <button type="button" id="btn-cenital">Cenital</button>
+    <button type="button" id="btn-etiquetas" aria-pressed="true">Etiquetas</button>
+  </div>
 </nav>
 
 <div id="etiquetas" aria-hidden="true"></div>

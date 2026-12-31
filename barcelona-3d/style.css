@@ -78,8 +78,15 @@ h1 {
   right: 14px;
   bottom: 14px;
   display: flex;
+  flex-direction: column;
   gap: 8px;
   padding: 8px;
+}
+
+.fila-controles {
+  display: flex;
+  gap: 8px;
+  justify-content: flex-end;
 }
 
 button {
@@ -161,6 +168,8 @@ button:focus-visible { outline: 3px solid var(--mostaza); outline-offset: 2px; }
   .panel-titulo { max-width: calc(100vw - 28px); padding: 10px 12px; }
   h1 { font-size: 1.1rem; }
   .ayuda { display: none; }
-  .ficha { bottom: 70px; }
+  .ficha { bottom: 128px; }
+  .panel-controles { left: 14px; }
+  .fila-controles { justify-content: center; flex-wrap: wrap; }
   .etiqueta { font-size: 0.64rem; }
 }

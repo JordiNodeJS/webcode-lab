@@ -1,10 +1,10 @@
-// Experimento 02 · Barcelona 3D — fase 3: texturas, ciudad a color de día.
-// Escena, cámara orbital con límites, luz provisional, etiquetas y ficha.
+// Experimento 02 · Barcelona 3D — fase 4: iluminación y atmósfera.
+// Escena, cámara orbital con límites, tres momentos del día, etiquetas y ficha.
 import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
-import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 import { construirCiudad } from './ciudad.js';
 import { construirHeroes } from './heroes.js';
+import { crearIluminacion } from './iluminacion.js';
 
 const contenedor = document.getElementById('escena');
 const cargando = document.getElementById('cargando');
@@ -21,12 +21,6 @@ renderer.toneMappingExposure = 1.02;
 contenedor.appendChild(renderer.domElement);
 
 const escena = new THREE.Scene();
-escena.fog = new THREE.Fog(0xe9dfca, 330, 640);
-// Entorno neutro para que cristal y metal reflejen algo real (la luz de
-// tres momentos con cielo propio es la fase 4).
-const pmrem = new THREE.PMREMGenerator(renderer);
-escena.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
-escena.environmentIntensity = 0.5;
 
 const camara = new THREE.PerspectiveCamera(42, window.innerWidth / window.innerHeight, 0.5, 1200);
 const VISTA_INICIAL = { pos: new THREE.Vector3(98, 76, 168), objetivo: new THREE.Vector3(-4, 7, -8) };
@@ -45,24 +39,14 @@ controles.autoRotate = !reducido;
 controles.autoRotateSpeed = 0.45;
 controles.update();
 
-// Luz de día provisional (la de tres momentos es la fase 4): sol con sombras suaves + relleno de cielo.
-escena.add(new THREE.HemisphereLight(0xdcebe4, 0xcbb894, 0.95));
-const sol = new THREE.DirectionalLight(0xfff1da, 2.6);
-sol.position.set(90, 135, 55);
-sol.castShadow = true;
-sol.shadow.mapSize.set(2048, 2048);
-sol.shadow.camera.left = -165;
-sol.shadow.camera.right = 165;
-sol.shadow.camera.top = 140;
-sol.shadow.camera.bottom = -140;
-sol.shadow.camera.near = 20;
-sol.shadow.camera.far = 420;
-sol.shadow.bias = -0.0006;
-sol.shadow.normalBias = 0.6;
-escena.add(sol);
-
 construirCiudad(escena);
 const hitos = construirHeroes(escena);
+
+// Iluminación de tres momentos (día al arrancar), cielo, mar con shader,
+// farolas y emisivos nocturnos. Se crea tras la ciudad para sustituir el
+// material del mar por su shader.
+const iluminacion = crearIluminacion(escena, renderer, { reducido });
+iluminacion.redimensionar(Math.min(window.devicePixelRatio, 2));
 
 // Etiquetas HTML proyectadas sobre cada hito.
 const capaEtiquetas = document.getElementById('etiquetas');
@@ -138,11 +122,23 @@ btnEtiquetas.addEventListener('click', () => {
   btnEtiquetas.setAttribute('aria-pressed', String(etiquetasVisibles));
 });
 
+// Botones de momento del día: uno activo, con aria-pressed.
+const botonesMomento = [...document.querySelectorAll('[data-momento]')];
+for (const boton of botonesMomento) {
+  boton.addEventListener('click', () => {
+    iluminacion.cambiar(boton.dataset.momento);
+    for (const otro of botonesMomento) {
+      otro.setAttribute('aria-pressed', String(otro === boton));
+    }
+  });
+}
+
 window.addEventListener('resize', () => {
   camara.aspect = window.innerWidth / window.innerHeight;
   camara.updateProjectionMatrix();
   renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
   renderer.setSize(window.innerWidth, window.innerHeight);
+  iluminacion.redimensionar(Math.min(window.devicePixelRatio, 2));
 });
 
 let primerFotograma = true;
@@ -153,6 +149,8 @@ function animar() {
   controles.target.y = THREE.MathUtils.clamp(controles.target.y, 0, 45);
   controles.target.z = THREE.MathUtils.clamp(controles.target.z, -85, 80);
   controles.update();
+  const ahora = performance.now();
+  iluminacion.actualizar(ahora / 1000, ahora);
   renderer.render(escena, camara);
   actualizarEtiquetas();
   if (primerFotograma) {

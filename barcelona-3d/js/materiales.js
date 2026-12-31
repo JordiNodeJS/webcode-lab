@@ -6,7 +6,7 @@
 // (una repetición cada 4 unidades) para una densidad de texel coherente.
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
-import { pbrGenerado, texturaProcedural, texturaAtlasFachadas, texturaGlories } from './texturas.js';
+import { pbrGenerado, texturaProcedural, texturaAtlasFachadas, texturaAtlasFachadasEmisiva, texturaGlories } from './texturas.js';
 
 const estandar = (color, extra = {}) =>
   new THREE.MeshStandardMaterial({ color, roughness: 0.92, metalness: 0, ...extra });
@@ -80,11 +80,26 @@ export const MAT = {
 // UV por instancia (atributo instanciado + parche de shader), para que
 // variar no multiplique llamadas de dibujo.
 function materialAtlasFachadas(variantes) {
-  const mat = estandar(0xffffff, { map: texturaAtlasFachadas(variantes), roughness: 0.94 });
+  // Mapa emisivo gemelo (fase 4): las ventanas encendidas de noche caen
+  // sobre las ventanas dibujadas. Intensidad 0 de día; la sube
+  // iluminacion.js al atardecer y de noche.
+  const mat = estandar(0xffffff, {
+    map: texturaAtlasFachadas(variantes),
+    emissive: 0xffffff,
+    emissiveMap: texturaAtlasFachadasEmisiva(variantes),
+    emissiveIntensity: 0,
+    roughness: 0.94,
+  });
   mat.onBeforeCompile = (shader) => {
     shader.vertexShader = 'attribute vec2 desplazamientoFachada;\n' + shader.vertexShader.replace(
       '#include <uv_vertex>',
-      '#include <uv_vertex>\n#ifdef USE_MAP\n  vMapUv = vMapUv * vec2(0.498, 0.498) + desplazamientoFachada + vec2(0.001, 0.001);\n#endif',
+      `#include <uv_vertex>
+#ifdef USE_MAP
+  vMapUv = vMapUv * vec2(0.498, 0.498) + desplazamientoFachada + vec2(0.001, 0.001);
+#endif
+#ifdef USE_EMISSIVEMAP
+  vEmissiveMapUv = vEmissiveMapUv * vec2(0.498, 0.498) + desplazamientoFachada + vec2(0.001, 0.001);
+#endif`,
     );
   };
   return mat;

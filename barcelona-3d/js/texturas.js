@@ -355,12 +355,28 @@ const PALETAS = {
   },
 };
 
-function dibujarFachada(ctx, estilo, plantas, semilla, ox = 0, oy = 0) {
+// Hash determinista para decidir qué ventanas se encienden de noche sin
+// consumir el rng de la fachada: así el atlas emisivo repite la misma
+// secuencia que el de color y cada luz cae en una ventana que existe.
+function hashVentana(semilla, planta, hueco) {
+  let n = (semilla * 374761393 + planta * 668265263 + hueco * 2246822519) >>> 0;
+  n = Math.imul(n ^ (n >>> 13), 1274126177) >>> 0;
+  return ((n ^ (n >>> 16)) >>> 0) / 4294967296;
+}
+
+// ctxEmisivo opcional: lienzo gemelo donde solo se pintan las ventanas y
+// escaparates encendidos (mapa emisivo nocturno, fase 4). La geometría es
+// la misma que la del color, persiana incluida.
+function dibujarFachada(ctx, estilo, plantas, semilla, ox = 0, oy = 0, ctxEmisivo = null) {
   const paleta = PALETAS[estilo];
   const w = 1024;
   const h = 512;
   ctx.save();
   ctx.translate(ox, oy);
+  if (ctxEmisivo) {
+    ctxEmisivo.save();
+    ctxEmisivo.translate(ox, oy);
+  }
   {
     const rng = rngDe(semilla);
     const fw = w / 2; // ancho de fachada
@@ -403,12 +419,34 @@ function dibujarFachada(ctx, estilo, plantas, semilla, ox = 0, oy = 0) {
         ctx.stroke();
         // Persiana enrollable, a veces bajada.
         const bajada = rng();
+        let persianaAlto = 0;
         if (bajada > 0.35) {
           ctx.fillStyle = paleta.persiana;
           const ph = vh * (0.18 + bajada * 0.5);
+          persianaAlto = ph;
           ctx.fillRect(vx, vy, vw, ph);
           ctx.fillStyle = 'rgba(0,0,0,0.22)';
           for (let l = 6; l < ph; l += 7) ctx.fillRect(vx, vy + l, vw, 2);
+        }
+        // Ventana encendida de noche: luz cálida (alguna fría) solo en el
+        // cristal que la persiana deja ver.
+        if (ctxEmisivo && hashVentana(semilla, f, i) > 0.42) {
+          const ly = vy + persianaAlto;
+          const lh = vh - persianaAlto;
+          if (lh > 6) {
+            const fria = hashVentana(semilla, i, f + 40) > 0.82;
+            const luz = ctxEmisivo.createLinearGradient(vx, ly, vx, ly + lh);
+            luz.addColorStop(0, fria ? '#cfe4f2' : '#ffd9a0');
+            luz.addColorStop(1, fria ? '#8fb4cc' : '#f0a860');
+            ctxEmisivo.fillStyle = luz;
+            ctxEmisivo.fillRect(vx + 2, ly + 2, vw - 4, lh - 4);
+            // Cruceta en sombra sobre la luz.
+            ctxEmisivo.fillStyle = 'rgba(60,40,20,0.85)';
+            ctxEmisivo.fillRect(cx - 1.5, ly, 3, lh);
+            if (vy + vh * 0.42 > ly) {
+              ctxEmisivo.fillRect(vx, vy + vh * 0.42 - 1.5, vw, 3);
+            }
+          }
         }
         if (estilo !== 'moderno') {
           // Balcón: losa y barandilla de hierro con macetas ocasionales.
@@ -468,6 +506,18 @@ function dibujarFachada(ctx, estilo, plantas, semilla, ox = 0, oy = 0) {
       ctx.moveTo(tx + tw / 2, yb + altoPlantaBaja * 0.34);
       ctx.lineTo(tx + tw / 2, h - altoPlantaBaja * 0.06);
       ctx.stroke();
+      // Escaparate encendido de noche (casi todos) y rótulo con brillo.
+      if (ctxEmisivo && hashVentana(semilla, 90 + t, plantas) > 0.18) {
+        const luz = ctxEmisivo.createLinearGradient(tx, yb, tx, h);
+        luz.addColorStop(0, '#ffe2b0');
+        luz.addColorStop(1, '#e89a58');
+        ctxEmisivo.fillStyle = luz;
+        ctxEmisivo.fillRect(tx + 4, yb + altoPlantaBaja * 0.38, tw - 8, altoPlantaBaja * 0.54);
+        ctxEmisivo.fillStyle = 'rgba(60,40,20,0.85)';
+        ctxEmisivo.fillRect(tx + tw / 2 - 2, yb + altoPlantaBaja * 0.38, 4, altoPlantaBaja * 0.54);
+        ctxEmisivo.fillStyle = 'rgba(255,214,150,0.5)';
+        ctxEmisivo.fillRect(tx - 4, yb + 10, tw + 8, altoPlantaBaja * 0.24);
+      }
       // Rótulo y toldo a rayas.
       ctx.fillStyle = '#2e4634';
       ctx.fillRect(tx - 4, yb + 10, tw + 8, altoPlantaBaja * 0.24);
@@ -538,6 +588,7 @@ function dibujarFachada(ctx, estilo, plantas, semilla, ox = 0, oy = 0) {
     }
   }
   ctx.restore();
+  if (ctxEmisivo) ctxEmisivo.restore();
 }
 
 // Atlas 2x2 de variantes de fachada: un solo material y un solo
@@ -546,6 +597,26 @@ export function texturaAtlasFachadas(variantes) {
   return lienzo(2048, 1024, (ctx) => {
     variantes.forEach(([estilo, plantas, semilla], i) => {
       dibujarFachada(ctx, estilo, plantas, semilla, (i % 2) * 1024, Math.floor(i / 2) * 512);
+    });
+  }, { repetir: false });
+}
+
+// Atlas emisivo gemelo del de fachadas: negro salvo ventanas y
+// escaparates encendidos, en las mismas celdas y con las mismas semillas.
+// Se dibuja la fachada en un lienzo desechable para repetir su secuencia
+// aleatoria exacta (persianas incluidas) y quedarse solo con la luz.
+export function texturaAtlasFachadasEmisiva(variantes) {
+  return lienzo(2048, 1024, (ctx) => {
+    ctx.fillStyle = '#000000';
+    ctx.fillRect(0, 0, 2048, 1024);
+    variantes.forEach(([estilo, plantas, semilla], i) => {
+      const desechable = document.createElement('canvas');
+      desechable.width = 1024;
+      desechable.height = 512;
+      dibujarFachada(
+        desechable.getContext('2d'), estilo, plantas, semilla,
+        (i % 2) * 1024, Math.floor(i / 2) * 512, ctx,
+      );
     });
   }, { repetir: false });
 }
