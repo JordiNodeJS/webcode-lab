@@ -39,6 +39,17 @@ Mantén ese `noindex` en cualquier experimento que se publique aquí.
   gráficos SVG animados por scroll y apertura narrada con botón, sin
   autoplay; respeta `prefers-reduced-motion`.
 
+- **04 · Tren de vapor** (`tren-de-vapor/`): scrolltelling interactivo y
+  cinematográfico en español sobre el nacimiento de la máquina de vapor y
+  del tren de vapor, «Cuando el país se encogió», en estilo Vintage
+  Engraving Collage. Diez capítulos con cámara distinta en cada uno
+  (acercamiento, barrido y retroceso), grano de película, viñeta y bandas
+  negras, recortes generados sobre magenta y recortados a transparente,
+  gráficos de datos dibujados como grabado, 14 piezas de archivo de
+  dominio público o licencia libre en duotono con pie y crédito, y
+  narración por capítulos con botón, sin autoplay; archivo y voz cargan
+  aparte y solo cuando hacen falta. Respeta `prefers-reduced-motion`.
+
 ## Despliegue
 
 - Repo público de GitHub enlazado a un proyecto de Vercel (`webcode-lab`).
