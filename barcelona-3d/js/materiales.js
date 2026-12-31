@@ -54,8 +54,8 @@ export const MAT = {
   // Cristales físicos reflectantes, cada torre con su tinte.
   cristal: fisico(0x6fa8b8),
   cristalW: fisico(0x5f9aa8, { roughness: 0.12, envMapIntensity: 1.4 }),
-  cristalOscuro: fisico(0x2c4a63, { roughness: 0.14, envMapIntensity: 1.3 }), // Mapfre
-  cristalArts: fisico(0x9fc4cc, { roughness: 0.18 }), // Hotel Arts
+  cristalOscuro: fisico(0x3d6076, { roughness: 0.14, envMapIntensity: 1.3 }), // Mapfre, azul grisáceo
+  cristalArts: fisico(0xc7d8d8, { roughness: 0.18 }), // Hotel Arts, pálido tras el exoesqueleto
   cristalGlories: fisico(0xffffff, { map: texturaGlories(), roughness: 0.2, envMapIntensity: 1.3 }),
   cristalClaro: fisico(0xbcd8da, { roughness: 0.1, envMapIntensity: 1.3 }),
   lamaAzul: fisico(0x31588f, { roughness: 0.35 }),
@@ -66,6 +66,7 @@ export const MAT = {
   oscuro: conTextura('asfalto', 0x8a8078),
   blanco: conTextura('revoque'),
   piedraOscura: conTextura('piedraGotica', 0xbfae94),
+  mallaPez: estandar(0xc9973f, { roughness: 0.3, metalness: 0.9, envMapIntensity: 1.4, transparent: true, opacity: 0.55, side: THREE.DoubleSide }),
   hueco: fisico(0x24333d, { roughness: 0.22, envMapIntensity: 0.9 }), // cristal de ventana
   vidriera: estandar(0xffffff, { map: texturaProcedural('vidriera'), roughness: 0.35, emissive: 0x1c2836, emissiveIntensity: 0.55 }),
   hierro: estandar(0x3d3630, { roughness: 0.5, metalness: 0.65 }),
@@ -335,7 +336,7 @@ export class Piezas {
       MAT.hueco, MAT.hierro, MAT.ceramica, MAT.dorado, MAT.cristalClaro,
       MAT.acera, MAT.suelo, MAT.mar, MAT.puerto, MAT.arena, MAT.calle,
       MAT.calleAncha, MAT.plataforma, MAT.patio, MAT.palmera, MAT.tronco, MAT.oscuro, MAT.heroe,
-      MAT.vidriera, MAT.marcaVial, MAT.carrilBici, MAT.bandera, MAT.ceramicaPalau,
+      MAT.vidriera, MAT.marcaVial, MAT.carrilBici, MAT.bandera, MAT.ceramicaPalau, MAT.mallaPez,
     ]);
     for (const mat of proyectanExtra) noProyectan.delete(mat);
     for (const [mat, geos] of this.porMaterial) {

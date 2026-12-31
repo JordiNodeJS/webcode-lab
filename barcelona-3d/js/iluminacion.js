@@ -355,6 +355,7 @@ const FOCOS = [
   [MAT.heroe, 0.07],
   [MAT.ladrillo, 0.09],
   [MAT.piedraGotica, 0.08],
+  [MAT.piedra, 0.08],
   [MAT.piedraClara, 0.07],
   [MAT.piedraPedrera, 0.05],
   [MAT.ceramica, 0.04],
@@ -510,6 +511,10 @@ export function crearIluminacion(escena, renderer, { reducido = false } = {}) {
 
   return {
     get momento() { return momento; },
+    // Intensidad de las luces artificiales del momento vigente (0 de día,
+    // ~0,75 al atardecer, 1 de noche): la vida de la fase 5 enciende
+    // faros y luces de navegación al mismo ritmo que las farolas.
+    get luces() { return estado.farolas; },
     farolas: farolas.cuenta,
     // Cambia de momento con transición suave (instantánea si el usuario
     // prefiere movimiento reducido). El entorno PMREM se intercambia a

@@ -191,14 +191,14 @@ function geometriaPatio() {
 
 const HUECOS = [
   // [x, z, radio] donde va un hito y no debe plantar relleno
-  [42, -38, 15], // Sagrada Família
+  [42, -38, 17], // Sagrada Família, manzana despejada
   [80, -6, 13], // Torre Glòries
-  [-35.6, -44, 13], // La Pedrera, manzana noroeste del Passeig de Gràcia
-  [-16, -7, 9], // Casa Batlló, manzana este del Passeig de Gràcia
+  [-36.4, -44, 13], // La Pedrera, manzana noroeste del Passeig de Gràcia
+  [-15.7, -7, 9], // Casa Batlló, manzana este del Passeig de Gràcia
   [38, 18, 10], // Arc de Triomf
   [-4, 24, 12], // Catedral
   [25, 35, 11], // Santa Maria del Mar
-  [14, 9, 9], // Palau de la Música
+  [14, 9, 12], // Palau de la Música, entorno despejado
 ];
 
 function libre(x, z) {
@@ -310,11 +310,29 @@ function ciutatVella(escena) {
       if (distanciaSegmento(jx, jz, -18, 12, -24, 46) < 7) continue; // Rambla
       if (distanciaSegmento(jx, jz, -70, 38, 112, 22) < 6) continue; // ronda litoral
       if (jx < -34 && jz > 30) continue; // puerto y Montjuïc
-      sitios.push({
+      if (Math.hypot(jx - 58, jz - 45.5) < 10) continue; // pez de Gehry y paseo marítimo
+      const sitio = {
         x: jx, z: jz,
         w: 4.6 + rng() * 2.2, d: 4.6 + rng() * 2.2,
         h: 3.6 + rng() * 3.6, ry: (rng() - 0.5) * 0.5, tono: rng(),
-      });
+      };
+      // La huella real (perímetro muestreado) no puede pisar las rutas de
+      // la vida: ronda, Rambla, acera de la Gran Via y paseo marítimo.
+      const rutas = [
+        [-70, 38, 112, 22, 2.4], [-18, 12, -24, 46, 2],
+        [-62, 10.3, 58, 10.3, 2], [28, 50.5, 102, 35.8, 2], [-8, 58.6, 28, 50.5, 2],
+      ];
+      let pisa = false;
+      for (let k = 0; k < 16 && !pisa; k++) {
+        const a = (k / 16) * Math.PI * 2;
+        const lx = Math.cos(a) * sitio.w * 0.72;
+        const lz = Math.sin(a) * sitio.d * 0.72;
+        const px = jx + lx * Math.cos(sitio.ry) + lz * Math.sin(sitio.ry);
+        const pz = jz - lx * Math.sin(sitio.ry) + lz * Math.cos(sitio.ry);
+        if (rutas.some(([x1, z1, x2, z2, margen]) => distanciaSegmento(px, pz, x1, z1, x2, z2) < margen)) pisa = true;
+        if (Math.hypot(px - 58, pz - 45.5) < 8.5) pisa = true; // plataforma del pez
+      }
+      if (!pisa) sitios.push(sitio);
     }
   }
   const geo = new THREE.BoxGeometry(1, 1, 1);
@@ -366,7 +384,7 @@ function arboles(escena) {
   };
   fila(-25, -44, -25, 12, 7, 5.2); // Passeig de Gràcia
   fila(-19, 14, -24, 44, 6, 4); // Rambla
-  fila(38, 8, 38, 32, 6, 4.4); // paseo del Arc
+  fila(38, 8, 38, 32, 6, 5.2); // paseo del Arc, sin tapar el vano
   fila(-100, -50, 80, 14, 11, 5.6); // Diagonal
   fila(34, 47, 112, 30, 9, 4.6); // paseo marítimo
 

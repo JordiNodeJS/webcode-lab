@@ -206,11 +206,11 @@ const RECETAS = {
   },
   escamasBatllo(ctx, w, h) {
     const rng = rngDe(808);
-    ctx.fillStyle = '#7d5a86';
+    ctx.fillStyle = '#4f7d7a';
     ctx.fillRect(0, 0, w, h);
     const filas = 9;
     const cols = 9;
-    const colores = ['#8a6a96', '#6f87a8', '#5f9a94', '#a87a8a', '#7a6aa8'];
+    const colores = ['#5f9a94', '#4a7d9b', '#6fae8f', '#3f6b8a', '#8ab8a0'];
     for (let f = 0; f < filas; f++) {
       for (let c = 0; c < cols; c++) {
         const x = (c + (f % 2) * 0.5) * (w / cols);

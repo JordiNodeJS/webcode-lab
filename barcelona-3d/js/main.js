@@ -1,10 +1,11 @@
-// Experimento 02 · Barcelona 3D — fase 4: iluminación y atmósfera.
+// Experimento 02 · Barcelona 3D — fase 5: vida y detalle fino.
 // Escena, cámara orbital con límites, tres momentos del día, etiquetas y ficha.
 import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { construirCiudad } from './ciudad.js';
 import { construirHeroes } from './heroes.js';
 import { crearIluminacion } from './iluminacion.js';
+import { crearVida } from './vida.js';
 
 const contenedor = document.getElementById('escena');
 const cargando = document.getElementById('cargando');
@@ -48,6 +49,11 @@ const hitos = construirHeroes(escena);
 const iluminacion = crearIluminacion(escena, renderer, { reducido });
 iluminacion.redimensionar(Math.min(window.devicePixelRatio, 2));
 
+// Vida de la fase 5: tráfico, peatones, barcos, sombrillas y gaviotas.
+// Los faros siguen la intensidad de luces del momento del día.
+const vida = crearVida(escena, { reducido });
+vida.redimensionar(Math.min(window.devicePixelRatio, 2));
+
 // Etiquetas HTML proyectadas sobre cada hito.
 const capaEtiquetas = document.getElementById('etiquetas');
 let etiquetasVisibles = true;
@@ -60,6 +66,9 @@ for (const hito of hitos) {
 }
 const proyectado = new THREE.Vector3();
 function actualizarEtiquetas() {
+  // Cada etiqueta se ancla justo sobre su edificio (con tallo guía en CSS)
+  // y un relajado en pantalla las separa si dos caen encima en esta vista.
+  const colocadas = [];
   for (const hito of hitos) {
     if (!etiquetasVisibles) {
       hito.elemento.style.display = 'none';
@@ -69,9 +78,33 @@ function actualizarEtiquetas() {
     const detras = proyectado.z > 1 || proyectado.z < -1;
     hito.elemento.style.display = detras ? 'none' : 'block';
     if (!detras) {
-      hito.elemento.style.left = `${(proyectado.x * 0.5 + 0.5) * window.innerWidth}px`;
-      hito.elemento.style.top = `${(-proyectado.y * 0.5 + 0.5) * window.innerHeight}px`;
+      colocadas.push({
+        el: hito.elemento,
+        x: (proyectado.x * 0.5 + 0.5) * window.innerWidth,
+        y: (-proyectado.y * 0.5 + 0.5) * window.innerHeight,
+        ancho: hito.nombre.length * 6.8 + 18,
+      });
     }
+  }
+  for (let pasada = 0; pasada < 4; pasada++) {
+    for (let i = 0; i < colocadas.length; i++) {
+      for (let j = i + 1; j < colocadas.length; j++) {
+        const a = colocadas[i];
+        const b = colocadas[j];
+        const solapaX = Math.abs(a.x - b.x) < (a.ancho + b.ancho) / 2;
+        const dy = b.y - a.y;
+        if (solapaX && Math.abs(dy) < 19) {
+          const empuje = (19 - Math.abs(dy)) / 2 + 0.5;
+          const signo = dy >= 0 ? 1 : -1;
+          a.y -= empuje * signo;
+          b.y += empuje * signo;
+        }
+      }
+    }
+  }
+  for (const c of colocadas) {
+    c.el.style.left = `${c.x}px`;
+    c.el.style.top = `${c.y}px`;
   }
 }
 
@@ -139,9 +172,11 @@ window.addEventListener('resize', () => {
   renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
   renderer.setSize(window.innerWidth, window.innerHeight);
   iluminacion.redimensionar(Math.min(window.devicePixelRatio, 2));
+  vida.redimensionar(Math.min(window.devicePixelRatio, 2));
 });
 
 let primerFotograma = true;
+let ultimoInstante = performance.now();
 function animar() {
   requestAnimationFrame(animar);
   // El desplazamiento no puede perder la ciudad.
@@ -150,7 +185,11 @@ function animar() {
   controles.target.z = THREE.MathUtils.clamp(controles.target.z, -85, 80);
   controles.update();
   const ahora = performance.now();
+  // dt recortado: al volver de otra pestaña la vida no da un salto.
+  const dt = Math.min(0.05, (ahora - ultimoInstante) / 1000);
+  ultimoInstante = ahora;
   iluminacion.actualizar(ahora / 1000, ahora);
+  vida.actualizar(dt, iluminacion.luces);
   renderer.render(escena, camara);
   actualizarEtiquetas();
   if (primerFotograma) {

@@ -1,4 +1,5 @@
-// Hitos con geometría detallada y texturas (fase 3).
+// Hitos con geometría detallada y texturas (fase 3; representación revisada
+// edificio a edificio en la fase 5 tras la auditoría visual del usuario).
 // Cada héroe se construye pieza a pieza con Piezas, que fusiona por material:
 // cientos de piezas cuestan unas pocas llamadas de dibujo. Materiales PBR
 // generados en Sagrada, Arc, Batlló y Pedrera; procedurales y físicos en el
@@ -61,7 +62,7 @@ function ventanas(p, x0, x1, y0, filas, pasoY, z, ancho = 0.9, alto = 1.6, mat =
 }
 
 // Torre campanario ahusada con anillos, vanos y pináculo. Material: piedra.
-function campanario(p, x, z, h, r, { y = 0, lados = 12, mat = MAT.piedraGotica, remate = MAT.piedraGotica } = {}) {
+function campanario(p, x, z, h, r, { y = 0, lados = 12, mat = MAT.piedraGotica, remate = MAT.piedraGotica, cono = true } = {}) {
   p.cilindro(r * 0.78, r * 1.12, h, x, z, mat, { y, lados });
   for (const t of [0.35, 0.62, 0.86]) {
     p.cilindro(r * (1.06 - t * 0.28), r * (1.06 - t * 0.28), 0.45, x, z, MAT.heroe, { y: y + h * t, lados });
@@ -72,11 +73,20 @@ function campanario(p, x, z, h, r, { y = 0, lados = 12, mat = MAT.piedraGotica, 
     p.caja(r * 0.42, h * 0.16, 0.16, x + Math.sin(a) * r * 0.82, z + Math.cos(a) * r * 0.82, MAT.hueco,
       { y: y + h * 0.72, ry: a });
   }
-  p.cono(r * 1.05, h * 0.22, x, z, remate, { y: y + h, lados });
-  p.esfera(r * 0.34, x, y + h * 1.22 + 0.3, z, MAT.dorado);
+  if (cono) {
+    p.cono(r * 1.05, h * 0.22, x, z, remate, { y: y + h, lados });
+    p.esfera(r * 0.3, x, y + h * 1.22 + 0.25, z, remate);
+  } else {
+    // Coronación plana octogonal con pináculos en las esquinas.
+    p.cilindro(r * 0.95, r * 0.95, 0.5, x, z, remate, { y: y + h, lados });
+    for (let i = 0; i < lados; i++) {
+      const a = (i / lados) * Math.PI * 2;
+      p.cono(r * 0.2, r * 0.95, x + Math.sin(a) * r * 0.85, z + Math.cos(a) * r * 0.85, remate,
+        { y: y + h + 0.5, lados: 6 });
+    }
+  }
 }
 
-// Cruz de cuatro brazos (Gaudí) o cruz simple.
 function cruz(p, x, y, z, s = 1, mat = MAT.dorado) {
   p.caja(0.22 * s, 1.7 * s, 0.22 * s, x, z, mat, { y });
   p.caja(1.15 * s, 0.22 * s, 0.22 * s, x, z, mat, { y: y + 1.05 * s });
@@ -134,12 +144,15 @@ function sagrada(escena) {
   }
   p.caja(9.6, 1.2, 1.6, 0, 8.4, MAT.piedraSagrada, { y: 7.5 });
   p.caja(11, 0.5, 3.4, 0, 9.6, MAT.acera, { y: 0.5 });
-  // Ocho torres campanario de las fachadas laterales.
+  // Ocho torres campanario diferenciadas por fachada: Pasión (-x) más alta y
+  // sobria, Nacimiento (+x) con pináculos de cerámica, Gloria (+z) menor.
   const torres = [
-    [-7, -4.5, 24], [-7, 4.5, 24], [7, -4.5, 22], [7, 4.5, 22],
-    [-3.5, -6.5, 20], [3.5, -6.5, 20], [-3.5, 6.5, 20], [3.5, 6.5, 20],
+    [-7, -4.5, 26, MAT.piedraOscura], [-7, 4.5, 26, MAT.piedraOscura],
+    [7, -4.5, 23, MAT.ceramica], [7, 4.5, 23, MAT.ceramica],
+    [-3.5, -6.5, 19, MAT.piedraSagrada], [3.5, -6.5, 19, MAT.ceramica],
+    [-3.5, 6.5, 21, MAT.piedraSagrada], [3.5, 6.5, 21, MAT.piedraSagrada],
   ];
-  for (const [x, z, h] of torres) campanario(p, x, z, h, 1.55, { y: 1, mat: MAT.piedraSagrada, remate: MAT.piedraSagrada });
+  for (const [x, z, h, remate] of torres) campanario(p, x, z, h, 1.55, { y: 1, mat: MAT.piedraSagrada, remate });
   // Cuatro torres de los evangelistas y la central de Jesucristo con cruz.
   for (const [x, z] of [[-3.2, -3.2], [3.2, -3.2], [-3.2, 3.2], [3.2, 3.2]]) {
     campanario(p, x, z, 24, 1.25, { y: 6, mat: MAT.piedraSagrada, remate: MAT.ceramica });
@@ -148,14 +161,19 @@ function sagrada(escena) {
   p.cilindro(2.15, 2.15, 0.7, 0, 0, MAT.heroe, { y: 24, lados: 12 });
   p.cono(2.05, 5.5, 0, 0, MAT.heroe, { y: 33, lados: 12 });
   cruz(p, 0, 38.3, 0, 1.25);
-  // Grúa de obra, fina y apartada: es parte de su imagen real.
-  p.caja(0.32, 26, 0.32, -10.5, -8, MAT.hierro, { y: 1 });
-  p.caja(11, 0.28, 0.28, -5.6, -8, MAT.hierro, { y: 26.4 });
-  p.tubo(-10.5, 27.8, -8, -1, 26.6, -8, 0.07, MAT.hierro);
-  p.tubo(-1.6, 26.4, -8, -1.6, 20, -8, 0.06, MAT.hierro);
+  // Grúa de obra en terracota, legible como grúa: mástil, pluma,
+  // contrapluma con contrapeso, cabina y carga colgando.
+  p.caja(0.4, 26, 0.4, -10.5, -8, MAT.carrilBici, { y: 1 });
+  p.caja(11, 0.34, 0.34, -5.6, -8, MAT.carrilBici, { y: 26.4 });
+  p.caja(3.4, 0.34, 0.34, -12.4, -8, MAT.carrilBici, { y: 26.4 });
+  p.caja(1.1, 1.6, 0.9, -13.9, -8, MAT.hierro, { y: 24.9 });
+  p.caja(1, 1, 1, -10.5, -7.2, MAT.hueco, { y: 25.2 });
+  p.tubo(-10.5, 28.2, -8, -1, 26.6, -8, 0.08, MAT.carrilBici);
+  p.tubo(-10.5, 28.2, -8, -13.8, 26.6, -8, 0.08, MAT.carrilBici);
+  p.tubo(-1.6, 26.4, -8, -1.6, 20, -8, 0.07, MAT.hierro);
   p.caja(1.1, 1.1, 1.1, -1.6, -8, MAT.heroe, { y: 18.9 });
   p.construir(g);
-  return { nombre: 'Sagrada Família', dato: 'La obra de Gaudí y el perfil más alto de la ciudad; aquí manda en la jerarquía del diorama.', grupo: g, etiqueta: new THREE.Vector3(42, 43, -38) };
+  return { nombre: 'Sagrada Família', dato: 'La obra de Gaudí y el perfil más alto de la ciudad; aquí manda en la jerarquía del diorama.', grupo: g, etiqueta: new THREE.Vector3(42, 41, -38) };
 }
 
 function glories(escena) {
@@ -165,7 +183,9 @@ function glories(escena) {
   p.cilindro(8.5, 9.5, 1, 0, 0, MAT.acera, { lados: 28 });
   p.cilindro(6.9, 7.6, 2.2, 0, 0, MAT.heroeClaro, { y: 1, lados: 28 });
   // Perfil bala por lathe, más fiel: panza baja y cierre suave arriba.
-  const radio = (t) => Math.max(0.02, 6.3 * Math.pow(Math.sin(Math.PI * (0.1 + 0.58 * t)), 0.8) * (1 - 0.42 * t * t));
+  const radio = (t) => Math.max(0.02,
+    6.3 * Math.pow(1 - Math.pow(t, 2.6), 0.42)
+    * (0.55 + 0.45 * Math.sin(Math.PI * Math.min(1, t * 1.15 + 0.08))));
   const perfil = [];
   for (let i = 0; i <= 24; i++) {
     const t = i / 24;
@@ -176,9 +196,9 @@ function glories(escena) {
   for (let i = 0; i < uv.count; i++) uv.setXY(i, uv.getX(i) * 6, uv.getY(i)); // degradado entero en altura
   p.add(geo, MAT.cristalGlories, { y: 3.2 });
   // Piel de lamas: anillos horizontales y montantes verticales por tramos.
-  for (let i = 1; i <= 9; i++) {
-    const t = i / 10;
-    p.toro(radio(t) + 0.07, 0.13, 0, 3.2 + t * 36, 0, MAT.lamaAzul, { rx: Math.PI / 2, seg: 36 });
+  for (let i = 1; i <= 5; i++) {
+    const t = i / 6;
+    p.toro(radio(t) + 0.05, 0.06, 0, 3.2 + t * 36, 0, MAT.lamaAzul, { rx: Math.PI / 2, seg: 36 });
   }
   for (let i = 0; i < 28; i++) {
     const a = (i / 28) * Math.PI * 2;
@@ -188,13 +208,13 @@ function glories(escena) {
       p.tubo(
         Math.sin(a) * (radio(t0) + 0.08), 3.2 + t0 * 36, Math.cos(a) * (radio(t0) + 0.08),
         Math.sin(a) * (radio(t1) + 0.08), 3.2 + t1 * 36, Math.cos(a) * (radio(t1) + 0.08),
-        0.11, MAT.hierro,
+        0.07, MAT.lamaAzul,
       );
     }
   }
-  p.cilindro(1.1, 1.7, 1.4, 0, 0, MAT.hierro, { y: 38.6, lados: 16 }); // coronación
+  p.esfera(0.85, 0, 39.2, 0, MAT.cristalGlories, [1, 1.35, 1]); // coronación ojival cerrada
   p.construir(g);
-  return { nombre: 'Torre Glòries', dato: 'La bala de cristal de Jean Nouvel junto a la Diagonal; de noche se ilumina de colores.', grupo: g, etiqueta: new THREE.Vector3(80, 43, -6) };
+  return { nombre: 'Torre Glòries', dato: 'La bala de cristal de Jean Nouvel junto a la Diagonal; de noche se ilumina de colores.', grupo: g, etiqueta: new THREE.Vector3(80, 41.5, -6) };
 }
 
 function hotelW(escena) {
@@ -208,7 +228,7 @@ function hotelW(escena) {
   // Vela curva extruida. Material: cristal con reflejo.
   const forma = new THREE.Shape();
   forma.moveTo(-6, 0);
-  forma.quadraticCurveTo(-7.6, 15, -1.2, 26.5);
+  forma.quadraticCurveTo(-9.2, 14, -0.6, 26.5);
   forma.quadraticCurveTo(3.2, 17, 5.4, 0);
   forma.closePath();
   const geo = new THREE.ExtrudeGeometry(forma, { depth: 5.5, bevelEnabled: false, curveSegments: 24 });
@@ -236,7 +256,7 @@ function hotelW(escena) {
     }
   }
   p.construir(g);
-  return { nombre: 'Hotel W', dato: 'La vela de cristal al final del espigón, sobre el mar.', grupo: g, etiqueta: new THREE.Vector3(8, 34, 66) };
+  return { nombre: 'Hotel W', dato: 'La vela de cristal al final del espigón, sobre el mar.', grupo: g, etiqueta: new THREE.Vector3(8, 32, 66) };
 }
 
 // Palmera: tronco curvo por tramos y copa de hojas arqueadas.
@@ -269,129 +289,144 @@ function farola(p, x, z, ry = 0) {
 function arc(escena) {
   const g = grupo(escena, 38, 18);
   const p = new Piezas();
-  // Plataforma y paseo. Material: piedra y panot.
+  // Plataforma y paseo alineado hacia la Ciutadella. Material: piedra y panot.
   p.caja(15, 0.8, 9, 0, 0, MAT.acera);
   p.caja(7, 0.5, 17, 0, 8.5, MAT.acera, { y: 0 });
-  // Pilares con pilastras y vano real entre ellos. Material: ladrillo visto.
+  // Pilares esbeltos con pilastras y vano real entre ellos. Ladrillo visto.
   for (const lado of [-1, 1]) {
-    p.caja(3, 11, 3.8, lado * 4.8, 0, MAT.ladrillo, { y: 0.8 });
-    p.caja(3.7, 1.1, 4.5, lado * 4.8, 0, MAT.piedraClara, { y: 0.8 }); // zócalo
-    p.caja(3.7, 0.8, 4.5, lado * 4.8, 0, MAT.piedraClara, { y: 11 }); // capitel
+    p.caja(2.6, 12, 3.8, lado * 4.4, 0, MAT.ladrillo, { y: 0.8 });
+    p.caja(3.3, 1.1, 4.5, lado * 4.4, 0, MAT.piedraClara, { y: 0.8 }); // zócalo
+    p.caja(3.3, 0.8, 4.5, lado * 4.4, 0, MAT.piedraClara, { y: 12 }); // capitel
     for (const dz of [-1.95, 1.95]) {
-      p.caja(0.8, 9.4, 0.35, lado * 4.8, dz, MAT.heroe, { y: 1.9 });
-      p.caja(0.85, 1.9, 0.16, lado * 4.8, dz + Math.sign(dz) * 0.2, MAT.hueco, { y: 5.2 });
-      p.caja(0.85, 1.9, 0.16, lado * 4.8, dz + Math.sign(dz) * 0.2, MAT.hueco, { y: 8.6 });
+      p.caja(0.8, 10.4, 0.35, lado * 4.4, dz, MAT.heroe, { y: 1.9 });
+      p.caja(0.85, 1.9, 0.16, lado * 4.4, dz + Math.sign(dz) * 0.2, MAT.hueco, { y: 5.2 });
+      p.caja(0.85, 1.9, 0.16, lado * 4.4, dz + Math.sign(dz) * 0.2, MAT.hueco, { y: 9 });
     }
   }
-  // Arco de medio punto con dovelas sugeridas y clave central.
-  p.toro(4.8, 1.55, 0, 11.8, 0, MAT.ladrillo, { arco: Math.PI, seg: 30 });
-  p.toro(3.55, 0.42, 0, 11.8, 1.75, MAT.piedraClara, { arco: Math.PI, seg: 26 });
-  p.toro(3.55, 0.42, 0, 11.8, -1.75, MAT.piedraClara, { arco: Math.PI, seg: 26 });
-  p.caja(1.5, 2.6, 4.1, 0, 0, MAT.piedraClara, { y: 14.6 }); // clave
-  // Friso superior con paneles, cornisa y remates de esquina.
-  p.caja(13.8, 2.7, 4, 0, 0, MAT.ladrillo, { y: 13.4 });
+  // Arco de medio punto recogido dentro de la fachada, sin cúpula encima.
+  p.toro(4.4, 1.35, 0, 12.6, 0, MAT.ladrillo, { arco: Math.PI, seg: 30 });
+  p.toro(3.3, 0.4, 0, 12.6, 1.75, MAT.piedraClara, { arco: Math.PI, seg: 26 });
+  p.toro(3.3, 0.4, 0, 12.6, -1.75, MAT.piedraClara, { arco: Math.PI, seg: 26 });
+  p.caja(1.4, 2.4, 4.1, 0, 0, MAT.piedraClara, { y: 15.4 }); // clave
+  // Friso plano con paneles, cornisa y remates de esquina: coronación plana.
+  p.caja(12.6, 2.3, 4, 0, 0, MAT.ladrillo, { y: 15.6 });
   for (const dz of [-2.06, 2.06]) {
     for (let i = -3; i <= 3; i++) {
-      p.caja(1.35, 1.7, 0.16, i * 1.85, dz, MAT.heroe, { y: 13.85 });
+      p.caja(1.25, 1.55, 0.16, i * 1.7, dz, MAT.heroe, { y: 15.95 });
     }
   }
-  p.caja(14.6, 0.75, 4.7, 0, 0, MAT.piedraClara, { y: 16.1 });
+  p.caja(13.4, 0.7, 4.7, 0, 0, MAT.piedraClara, { y: 17.9 });
   for (const lado of [-1, 1]) {
-    p.caja(1.3, 1.7, 1.3, lado * 6.2, 0, MAT.piedraClara, { y: 16.85 });
-    p.esfera(0.72, lado * 6.2, 18.9, 0, MAT.ceramica);
+    p.caja(1.2, 1.5, 1.2, lado * 5.7, 0, MAT.piedraClara, { y: 18.6 });
+    p.esfera(0.62, lado * 5.7, 20.4, 0, MAT.ceramica);
   }
-  // Palmeras y farolas del paseo hacia la Ciutadella.
+  // Palmeras y farolas del paseo, apartadas del eje para no tapar el vano.
   for (const z of [4, 7.5, 11]) {
-    palmera(p, -2.9, z, 5.8);
-    palmera(p, 2.9, z + 2, 5.8);
-    farola(p, -2.1, z + 2, Math.PI / 2);
-    farola(p, 2.1, z, -Math.PI / 2);
+    palmera(p, -3.6, z, 5.8);
+    palmera(p, 3.6, z + 2, 5.8);
+    farola(p, -2.6, z + 2, Math.PI / 2);
+    farola(p, 2.6, z, -Math.PI / 2);
   }
   p.construir(g);
-  return { nombre: 'Arc de Triomf', dato: 'Puerta de la Exposición Universal de 1888, de ladrillo visto, al final de su paseo.', grupo: g, etiqueta: new THREE.Vector3(38, 21, 18) };
+  return { nombre: 'Arc de Triomf', dato: 'Puerta de la Exposición Universal de 1888, de ladrillo visto, al final de su paseo.', grupo: g, etiqueta: new THREE.Vector3(38, 21.5, 18) };
 }
 
 function batllo(escena) {
-  // Manzana este del Passeig de Gràcia, fachada mirando al paseo (-x mundial).
-  const g = grupo(escena, -16, -7, -Math.PI / 2);
+  // Manzana este del Passeig de Gràcia, fachada mirando al paseo (-x mundial),
+  // entre medianeras: los vecinos pegados evitan el cubo exento.
+  const g = grupo(escena, -15.7, -7, -Math.PI / 2);
   const p = new Piezas();
-  // Cuerpo y fachada ondulada. Material: trencadís de colores.
+  for (const lado of [-1, 1]) {
+    p.caja(6.4, 9.6, 6.6, lado * 7.45, -0.2, MAT.heroe);
+    ventanas(p, lado * 7.45 - 2.2, lado * 7.45 + 2.2, 1.6, 4, 2.05, 3.16, 0.95, 1.5);
+    p.caja(6.7, 0.45, 6.9, lado * 7.45, -0.2, MAT.piedraClara, { y: 9.6 });
+  }
+  // Cuerpo y fachada ondulada marcada. Material: trencadís de colores.
   p.caja(8.5, 11, 7, 0, 0, MAT.ceramica);
-  fachadaOndulada(p, 8.5, 11, 0, 0, 3.55, MAT.ceramica, 0.5, 3.2, 7);
-  // Tribuna principal de cristal ondulado en la planta noble.
-  fachadaOndulada(p, 6.4, 3.1, 0, 2.2, 3.95, MAT.cristalClaro, 0.65, 2.2);
-  p.caja(6.8, 0.4, 1.1, 0, 3.8, MAT.piedraClara, { y: 2 });
-  // Balcones-máscara repetidos y ventanas de hueso entre ellos.
+  fachadaOndulada(p, 8.5, 11, 0, 0, 3.55, MAT.ceramica, 0.85, 2.6, 7);
+  // Planta noble ósea: tribuna de cristal con columnas de hueso delante.
+  fachadaOndulada(p, 6.6, 3.2, 0, 2.1, 4.0, MAT.hueco, 0.7, 2.2);
+  for (const x of [-3.1, -1.55, 0, 1.55, 3.1]) {
+    p.tubo(x, 2.1, 4.75, x * 0.92, 5.3, 4.6, 0.3, MAT.piedraClara);
+    p.esfera(0.42, x, 2.25, 4.75, MAT.piedraClara, [1, 0.8, 1]);
+  }
+  p.caja(7, 0.45, 1.2, 0, 3.9, MAT.piedraClara, { y: 1.9 });
+  // Balcones-máscara oscuros y grandes, con ventanal detrás.
   for (let f = 0; f < 3; f++) {
-    const y = 5.9 + f * 1.85;
+    const y = 6.1 + f * 1.8;
     for (const x of [-3.1, -1.05, 1.05, 3.1]) {
-      p.esfera(0.78, x, y, 4.15, MAT.hierro, [1.15, 0.72, 0.5]);
-      p.caja(0.85, 1.35, 0.16, x, 3.95, MAT.hueco, { y: y - 0.35 });
+      p.caja(1.05, 1.5, 0.18, x, 4.15, MAT.hueco, { y: y - 0.45 });
+      p.esfera(0.95, x, y, 4.45, MAT.hierro, [1.25, 0.78, 0.55]);
     }
   }
-  ventanas(p, -3.4, 3.4, 0.7, 1, 1, 3.62, 1, 1.5);
-  // Tejado de lomo de dragón: masa curva, cresta y escamas sugeridas.
-  p.esfera(4.6, 0, 11.1, 0, MAT.tejadoBatllo, [1, 0.46, 0.84]);
-  const cresta = new THREE.CatmullRomCurve3([
-    new THREE.Vector3(-4.2, 11.9, 1.4), new THREE.Vector3(-1.6, 13.1, 1.9),
-    new THREE.Vector3(1.4, 12.7, 1.9), new THREE.Vector3(4.2, 11.7, 1.2),
-  ]);
-  p.add(new THREE.TubeGeometry(cresta, 20, 0.42, 7), MAT.ceramica);
-  for (let i = 0; i < 14; i++) {
-    const t = i / 13;
-    const x = -3.8 + t * 7.6;
-    const y = 12.15 + Math.sin(t * Math.PI) * 0.85;
-    p.cono(0.42, 0.8, x, 2.35, MAT.tejadoBatllo, { y, lados: 6 });
-    p.cono(0.42, 0.8, x, 0.6, MAT.tejadoBatllo, { y: y - 0.25, lados: 6 });
+  ventanas(p, -3.4, 3.4, 0.55, 1, 1, 3.95, 1.1, 1.5);
+  // Tejado como lomo de dragón: masa arqueada de escamas verde-azuladas
+  // sobre la fachada, cresta curva y torreta integrada en un extremo.
+  for (let i = 0; i <= 8; i++) {
+    const x = -3.9 + i * 0.98;
+    const y = 11.25 + Math.sin((i / 8) * Math.PI) * 1.05;
+    p.esfera(1.55, x, y, 0.7, MAT.tejadoBatllo, [0.95, 0.72, 1.85]);
   }
-  // Torreta con cruz de cuatro brazos.
-  p.cilindro(0.9, 1.15, 4.6, -3, 2.6, MAT.ceramica, { y: 11, lados: 12 });
-  p.cono(1.2, 2.1, -3, 2.6, MAT.tejadoBatllo, { y: 15.6, lados: 12 });
-  cruz(p, -3, 17.5, 2.6, 1.05);
+  const cresta = new THREE.CatmullRomCurve3([
+    new THREE.Vector3(-4.3, 12.1, 2.2), new THREE.Vector3(-1.6, 13.5, 2.5),
+    new THREE.Vector3(1.4, 13.2, 2.5), new THREE.Vector3(4.3, 12, 2.1),
+  ]);
+  p.add(new THREE.TubeGeometry(cresta, 20, 0.34, 7), MAT.ceramica);
+  p.cilindro(0.85, 1.1, 3.6, -3.6, 1.6, MAT.ceramica, { y: 11, lados: 12 });
+  p.cono(1.15, 1.9, -3.6, 1.6, MAT.tejadoBatllo, { y: 14.6, lados: 12 });
+  cruz(p, -3.6, 16.3, 1.6, 1.0);
   p.construir(g);
-  return { nombre: 'Casa Batlló', dato: 'Gaudí en el Passeig de Gràcia: fachada ondulada de trencadís y tejado como lomo de dragón.', grupo: g, etiqueta: new THREE.Vector3(-16, 21, -7) };
+  return { nombre: 'Casa Batlló', dato: 'Gaudí en el Passeig de Gràcia: fachada ondulada de trencadís y tejado como lomo de dragón.', grupo: g, etiqueta: new THREE.Vector3(-15.7, 19.5, -7) };
 }
 
 function pedrera(escena) {
   // Manzana noroeste del Passeig de Gràcia, fachada ondulada mirando al paseo
-  // (+x mundial) y fuera de la Diagonal, que cruza más al sur.
-  const g = grupo(escena, -35.6, -44, Math.PI / 2);
+  // (+x mundial) y fuera de la Diagonal, que cruza más al sur. Vecino pegado
+  // al sur para que no se lea como prisma aislado.
+  const g = grupo(escena, -36.4, -44, Math.PI / 2);
   const p = new Piezas();
+  p.caja(6.4, 9.4, 9.4, -10.2, -0.3, MAT.heroe);
+  ventanas(p, -12.4, -8, 1.6, 4, 2.05, 4.46, 0.95, 1.5);
+  p.caja(6.7, 0.45, 9.7, -10.2, -0.3, MAT.piedraPedrera, { y: 9.4 });
   // Cuerpo y fachadas onduladas de las dos calles. Material: piedra caliza.
   p.caja(14, 10, 10, 0, 0, MAT.piedraPedrera);
-  fachadaOndulada(p, 14, 10, 0, 0, 5.05, MAT.piedraPedrera, 0.72, 4.2, 5.5);
+  fachadaOndulada(p, 14, 10, 0, 0, 5.05, MAT.piedraPedrera, 0.95, 3.6, 5.5);
   const lateral = new THREE.PlaneGeometry(10, 10, 30, 6);
   const pos = lateral.attributes.position;
   const uvL = lateral.attributes.uv;
   for (let i = 0; i < pos.count; i++) {
-    pos.setZ(i, Math.sin((pos.getX(i) / 10) * Math.PI * 3.4) * 0.6);
+    pos.setZ(i, Math.sin((pos.getX(i) / 10) * Math.PI * 3.4) * 0.75);
     uvL.setXY(i, (pos.getX(i) + 5) / 5.5, (pos.getY(i) + 5) / 5.5);
   }
   lateral.computeVertexNormals();
   p.add(lateral, MAT.piedraPedrera, { x: 7.05, y: 5, ry: Math.PI / 2 });
-  // Balcones de hierro ondulado y ventanas entre ellos, en filas.
+  // Esquina curva de piedra entre las dos fachadas.
+  p.cilindro(1.7, 1.7, 10, 6.6, 4.6, MAT.piedraPedrera, { lados: 14 });
+  // Balcones de forja oscura siguiendo la onda, con ventanal detrás.
   for (let f = 0; f < 4; f++) {
     const y = 2.1 + f * 2.05;
     for (let i = 0; i < 7; i++) {
       const x = -5.7 + i * 1.9;
-      const z = 5.55 + Math.sin((x / 14) * Math.PI * 4.2) * 0.72;
-      p.toro(0.72, 0.13, x, y + 0.55, z, MAT.hierro, { arco: Math.PI, rz: Math.PI, seg: 14 });
-      p.caja(1.5, 0.16, 0.7, x, z - 0.25, MAT.heroe, { y: y - 0.15 });
-      p.caja(0.95, 1.55, 0.16, x, z - 0.42, MAT.hueco, { y: y - 0.1 });
+      const z = 5.85 + Math.sin((x / 14) * Math.PI * 3.6) * 0.95;
+      p.caja(1.05, 1.6, 0.18, x, z - 0.55, MAT.hueco, { y: y - 0.15 });
+      p.caja(1.55, 0.16, 0.75, x, z - 0.2, MAT.hierro, { y: y - 0.2 });
+      p.caja(1.55, 0.75, 0.12, x, z + 0.18, MAT.hierro, { y: y - 0.05 });
+      p.toro(0.72, 0.11, x, y + 0.68, z + 0.1, MAT.hierro, { arco: Math.PI, rz: Math.PI, seg: 14 });
     }
   }
-  ventanas(p, -6, 6, 0.55, 1, 1, 5.35, 1.15, 1.35);
-  // Azotea: patio, chimeneas helicoidales y salidas de escalera. Material: piedra.
+  ventanas(p, -6, 6, 0.5, 1, 1, 5.6, 1.2, 1.4);
+  // Azotea: patio, chimeneas helicoidales escultóricas y salidas de escalera,
+  // todo en piedra crema, sin puntas de teja.
   p.caja(5.4, 0.5, 4.4, 0, 0, MAT.oscuro, { y: 10 });
   p.toro(2.5, 0.32, 0, 10.45, 0, MAT.heroe, { rx: Math.PI / 2, seg: 24 });
   const chimenea = (x, z, h) => {
-    const pasos = 5;
+    const pasos = 6;
     for (let i = 0; i < pasos; i++) {
       const t = i / pasos;
-      p.caja(1.25 - t * 0.45, h / pasos + 0.06, 1.25 - t * 0.45, x, z, MAT.piedraPedrera,
-        { y: 10 + t * h, ry: t * 1.15 });
+      p.caja(1.3 - t * 0.5, h / pasos + 0.06, 1.3 - t * 0.5, x, z, MAT.piedraPedrera,
+        { y: 10 + t * h, ry: t * 1.5 });
     }
-    p.cono(0.62, 0.95, x, z, MAT.heroe, { y: 10 + h, lados: 8 });
+    p.esfera(0.58, x, 10 + h + 0.35, z, MAT.piedraPedrera, [1, 1.25, 1]);
   };
   chimenea(-5.2, -3, 3.6);
   chimenea(-2.1, 3.5, 3.1);
@@ -400,105 +435,112 @@ function pedrera(escena) {
   chimenea(5.8, -1.2, 2.8);
   for (const [x, z] of [[-4.4, 3.4], [3.9, -3.6]]) {
     p.cilindro(1.05, 1.3, 3.4, x, z, MAT.piedraPedrera, { y: 10, lados: 10 });
-    p.cono(1.25, 1.7, x, z, MAT.tejado, { y: 13.4, lados: 10 });
+    p.esfera(1.15, x, 13.7, z, MAT.piedraPedrera, [1, 0.75, 1]);
   }
   p.construir(g);
-  return { nombre: 'La Pedrera', dato: 'La Casa Milà de Gaudí: piedra ondulada y azotea de chimeneas helicoidales.', grupo: g, etiqueta: new THREE.Vector3(-35.6, 17, -44) };
+  return { nombre: 'La Pedrera', dato: 'La Casa Milà de Gaudí: piedra ondulada y azotea de chimeneas helicoidales.', grupo: g, etiqueta: new THREE.Vector3(-36.4, 16, -44) };
 }
 
-// Iglesia gótica compartida por Catedral y Santa Maria, con variantes.
 function iglesiaGotica(p, { ancho, largo, alto, torres, cimborrio }) {
   p.caja(ancho + 5, 0.8, largo + 3, 0, 0, MAT.acera);
-  p.caja(ancho, alto, largo, 0, 0, MAT.piedraGotica, { y: 0.8 });
-  p.caja(ancho + 2.6, alto * 0.62, largo - 1.5, 0, 0, MAT.piedraGotica, { y: 0.8 }); // naves laterales
-  cubierta(p, ancho + 0.8, 3.6, largo + 0.6, 0, alto + 0.8, 0, MAT.tejado);
-  p.cilindro(ancho * 0.42, ancho * 0.42, alto * 0.9, 0, -largo / 2 - 0.8, MAT.piedraGotica, { y: 0.8, lados: 12 }); // ábside
+  p.caja(ancho, alto, largo, 0, 0, MAT.piedra, { y: 0.8 });
+  p.caja(ancho + 2.6, alto * 0.62, largo - 1.5, 0, 0, MAT.piedra, { y: 0.8 }); // naves laterales
+  // Cubierta plana de piedra, como el gótico catalán: nada de teja naranja.
+  p.caja(ancho + 0.9, 0.65, largo + 0.7, 0, 0, MAT.piedraOscura, { y: alto + 0.8 });
+  p.caja(ancho - 1.6, 1.5, largo - 3.4, 0, -0.6, MAT.piedra, { y: alto + 1.45 }); // nave alta
+  p.cilindro(ancho * 0.42, ancho * 0.42, alto * 0.9, 0, -largo / 2 - 0.8, MAT.piedra, { y: 0.8, lados: 12 }); // ábside
   // Contrafuertes y arbotantes en ambos lados.
   for (const lado of [-1, 1]) {
     for (let i = 0; i < 4; i++) {
       const z = -largo / 2 + 2 + i * ((largo - 4) / 3);
-      p.caja(1.15, alto * 0.78, 1.5, lado * (ancho / 2 + 1.7), z, MAT.piedraGotica, { y: 0.8 });
-      p.cono(0.62, 1.9, lado * (ancho / 2 + 1.7), z, MAT.piedraGotica, { y: 0.8 + alto * 0.78, lados: 6 });
-      p.tubo(lado * (ancho / 2 + 1.7), alto * 0.82, z, lado * (ancho / 2 - 0.4), alto + 0.6, z, 0.3, MAT.piedraGotica);
+      p.caja(1.15, alto * 0.78, 1.5, lado * (ancho / 2 + 1.7), z, MAT.piedra, { y: 0.8 });
+      p.cono(0.55, 1.7, lado * (ancho / 2 + 1.7), z, MAT.piedra, { y: 0.8 + alto * 0.78, lados: 6 });
+      p.tubo(lado * (ancho / 2 + 1.7), alto * 0.82, z, lado * (ancho / 2 - 0.4), alto + 0.6, z, 0.3, MAT.piedra);
     }
   }
   // Fachada principal (+z): portal apuntado, rosetón y pináculos.
   p.caja(2.6, 4.6, 0.5, 0, largo / 2 + 0.15, MAT.hueco, { y: 0.8 });
-  p.toro(1.55, 0.34, 0, 5.4, largo / 2 + 0.35, MAT.piedraGotica, { arco: Math.PI, seg: 18 });
+  p.toro(1.55, 0.34, 0, 5.4, largo / 2 + 0.35, MAT.piedra, { arco: Math.PI, seg: 18 });
   roseton(p, 0, alto * 0.78, largo / 2 + 0.12, ancho * 0.21);
   for (const lado of [-1, 1]) {
-    p.cono(0.55, 2.6, lado * (ancho / 2 - 0.3), largo / 2, MAT.piedraGotica, { y: alto + 0.8, lados: 6 });
+    p.cono(0.5, 2.4, lado * (ancho / 2 - 0.3), largo / 2, MAT.piedra, { y: alto + 0.8, lados: 6 });
   }
   if (cimborrio) {
-    p.cilindro(1.9, 2.4, 8.5, 0, 1.5, MAT.piedraGotica, { y: alto, lados: 8 });
+    // Aguja calada de la Catedral sobre el crucero, sin conos laterales.
+    p.cilindro(1.9, 2.4, 8.5, 0, 1.5, MAT.piedra, { y: alto, lados: 8 });
     for (let i = 0; i < 8; i++) {
       const a = (i / 8) * Math.PI * 2;
-      p.cono(0.34, 1.7, Math.sin(a) * 2.15, 1.5 + Math.cos(a) * 2.15, MAT.piedraGotica, { y: alto + 7.6, lados: 6 });
+      p.cono(0.32, 1.6, Math.sin(a) * 2.15, 1.5 + Math.cos(a) * 2.15, MAT.piedra, { y: alto + 7.6, lados: 6 });
+      p.caja(0.55, 3.4, 0.18, Math.sin(a) * 2.02, 1.5 + Math.cos(a) * 2.02, MAT.hueco,
+        { y: alto + 3.4, ry: a });
     }
-    p.cono(2.15, 6.8, 0, 1.5, MAT.piedraGotica, { y: alto + 8.5, lados: 8 });
+    p.cono(2.15, 6.8, 0, 1.5, MAT.piedra, { y: alto + 8.5, lados: 8 });
     cruz(p, 0, alto + 15.1, 1.5, 0.8);
   }
-  for (const [x, z, h, r] of torres) campanario(p, x, z, h, r, { y: 0.8, lados: 8 });
+  // Torres octogonales sin chapitel, como las reales de ambas iglesias.
+  for (const [x, z, h, r] of torres) {
+    campanario(p, x, z, h, r, { y: 0.8, lados: 8, mat: MAT.piedra, remate: MAT.piedra, cono: false });
+  }
 }
 
 function catedral(escena) {
   const g = grupo(escena, -4, 24, -0.25);
   const p = new Piezas();
   iglesiaGotica(p, {
-    ancho: 9, largo: 14, alto: 11, cimborrio: true,
+    ancho: 9, largo: 14, alto: 10, cimborrio: true,
     torres: [[-4.4, 6.4, 16.5, 1.75], [4.4, 6.4, 16.5, 1.75]],
   });
   p.construir(g);
-  return { nombre: 'Catedral', dato: 'La catedral gótica en el corazón de la Ciutat Vella.', grupo: g, etiqueta: new THREE.Vector3(-4, 31, 24) };
+  return { nombre: 'Catedral', dato: 'La catedral gótica en el corazón de la Ciutat Vella.', grupo: g, etiqueta: new THREE.Vector3(-4, 27.5, 24) };
 }
 
 function santaMaria(escena) {
   const g = grupo(escena, 25, 35, 0.35);
   const p = new Piezas();
   iglesiaGotica(p, {
-    ancho: 10, largo: 13, alto: 12, cimborrio: false,
-    torres: [[-4.6, 5.6, 20, 2.05], [4.6, 5.6, 17, 1.8]],
+    ancho: 10, largo: 13, alto: 10.5, cimborrio: false,
+    torres: [[-4.6, 5.6, 18, 2.05], [4.6, 5.6, 15.5, 1.8]],
   });
-  // Terraza plana sobre la nave, rasgo del gótico catalán.
-  p.caja(10.8, 0.55, 13.8, 0, 0, MAT.piedraGotica, { y: 12.8 });
   p.construir(g);
-  return { nombre: 'Santa Maria del Mar', dato: 'El gótico catalán del Born, con sus campanarios octogonales.', grupo: g, etiqueta: new THREE.Vector3(25, 30, 35) };
+  return { nombre: 'Santa Maria del Mar', dato: 'El gótico catalán del Born, con sus campanarios octogonales.', grupo: g, etiqueta: new THREE.Vector3(25, 21.5, 35) };
 }
 
 function palau(escena) {
   const g = grupo(escena, 14, 9, -0.3);
   const p = new Piezas();
-  // Cuerpo de ladrillo con arquerías. Material: ladrillo y cerámica vidriada.
+  // Cuerpo de ladrillo rojo con arquerías y columnas cerámicas policromas.
   p.caja(10, 10, 9, 0, 0, MAT.ladrillo);
-  p.caja(10.7, 1.5, 9.7, 0, 0, MAT.tejado, { y: 10 });
-  p.caja(11.1, 0.55, 10.1, 0, 0, MAT.piedraClara, { y: 11.5 });
+  p.caja(10.7, 0.9, 9.7, 0, 0, MAT.ceramicaPalau, { y: 10 });
+  p.caja(11.1, 0.5, 10.1, 0, 0, MAT.piedraClara, { y: 10.9 });
   for (let f = 0; f < 2; f++) {
     const y = 2.6 + f * 3.6;
     for (let i = 0; i < 5; i++) {
       const x = -3.6 + i * 1.8;
       p.caja(1.05, 2.5, 0.2, x, 4.56, MAT.hueco, { y });
       p.toro(0.62, 0.16, x, y + 2.5, 4.62, MAT.ceramicaPalau, { arco: Math.PI, seg: 14 });
-      p.cilindro(0.17, 0.17, 2.5, x - 0.72, 4.62, MAT.piedraClara, { y, lados: 8 });
+      p.cilindro(0.22, 0.22, 2.5, x - 0.72, 4.62, MAT.ceramicaPalau, { y, lados: 8 });
     }
   }
-  // Gran cristalera semicircular con parteluces.
-  p.disco(3, 0.5, 6.2, 4.58, MAT.cristalClaro, { inicio: 0, arco: Math.PI });
-  p.caja(6, 6.2, 0.18, 0.5, 4.52, MAT.cristalClaro, { y: 0 });
+  // Gran cristalera semicircular de vidrieras con parteluces.
+  p.disco(3, 0.5, 6.2, 4.58, MAT.vidriera, { inicio: 0, arco: Math.PI });
+  p.caja(6, 6.2, 0.18, 0.5, 4.52, MAT.vidriera, { y: 0 });
   for (let i = -2; i <= 2; i++) {
     p.caja(0.18, 6.4, 0.14, 0.5 + i * 1.25, 4.66, MAT.hierro, { y: 0 });
   }
   p.toro(3, 0.22, 0.5, 6.2, 4.66, MAT.ceramicaPalau, { arco: Math.PI, seg: 22 });
-  // Columna esquinera escultórica y torreón.
-  p.cilindro(1.25, 1.5, 12.5, -5, 4.5, MAT.piedraClara, { lados: 14 });
+  // Columna esquinera escultórica con cerámica, sin bola encima.
+  p.cilindro(1.25, 1.5, 11.4, -5, 4.5, MAT.ceramicaPalau, { lados: 14 });
   for (let i = 0; i < 5; i++) {
-    p.esfera(0.62, -5 + Math.sin(i * 2.2) * 0.95, 2.2 + i * 2.3, 4.5 + Math.cos(i * 2.2) * 0.95,
+    p.esfera(0.55, -5 + Math.sin(i * 2.2) * 0.95, 2.2 + i * 2.1, 4.5 + Math.cos(i * 2.2) * 0.95,
       i % 2 ? MAT.ceramicaPalau : MAT.dorado, [1, 1.3, 1]);
   }
-  p.esfera(1.55, -5, 13.4, 4.5, MAT.ceramicaPalau, [1, 0.8, 1]);
-  p.cilindro(1.5, 1.8, 5.5, 4.6, -3.8, MAT.ladrillo, { y: 10, lados: 10 });
-  p.cono(1.9, 2.6, 4.6, -3.8, MAT.tejado, { y: 15.5, lados: 10 });
+  p.cilindro(1.45, 1.25, 0.7, -5, 4.5, MAT.piedraClara, { y: 11.4, lados: 14 });
+  // Cúpula invertida de vidrieras hundida en la cubierta, visible desde arriba.
+  p.toro(3.1, 0.35, 0.5, 11.35, 0, MAT.ceramicaPalau, { rx: Math.PI / 2, seg: 26 });
+  p.esfera(3, 0.5, 10.9, 0, MAT.vidriera, [1, 0.42, 1]);
+  p.esfera(0.85, 0.5, 11.15, 0, MAT.dorado, [1, 0.5, 1]); // sol central
   p.construir(g);
-  return { nombre: 'Palau de la Música', dato: 'Domènech i Montaner: ladrillo, cerámica y la gran cristalera.', grupo: g, etiqueta: new THREE.Vector3(14, 19, 9) };
+  return { nombre: 'Palau de la Música', dato: 'Domènech i Montaner: ladrillo, cerámica y la cúpula invertida de vidrieras.', grupo: g, etiqueta: new THREE.Vector3(14, 14.5, 9) };
 }
 
 function tibidabo(escena) {
@@ -506,84 +548,80 @@ function tibidabo(escena) {
   g.position.y = 19; // cima de la colina
   const p = new Piezas();
   // Cripta con arquería y templo encima. Material: piedra clara.
-  p.caja(11.5, 4.6, 8.5, 0, 0, MAT.piedraClaraClara);
+  p.caja(11.5, 4.6, 8.5, 0, 0, MAT.piedra);
   for (let i = 0; i < 5; i++) {
     const x = -4 + i * 2;
     p.caja(1.15, 2.9, 0.25, x, 4.32, MAT.hueco, { y: 0.5 });
     p.toro(0.68, 0.17, x, 3.4, 4.4, MAT.piedraClara, { arco: Math.PI, seg: 14 });
   }
-  p.caja(9, 4.2, 7, 0, 0, MAT.piedraClara, { y: 4.6 });
-  cubierta(p, 9.6, 2.6, 7.6, 0, 8.8, 0, MAT.tejado);
+  p.caja(9, 4.2, 7, 0, 0, MAT.piedra, { y: 4.6 });
+  cubierta(p, 9.6, 2.6, 7.6, 0, 8.8, 0, MAT.piedraOscura);
   ventanas(p, -3.4, 3.4, 5.6, 1, 1, 3.56, 0.8, 2.1);
   roseton(p, 0, 7.6, 3.58, 1.05);
   // Torre central con el Cristo de brazos abiertos y torres laterales.
-  campanario(p, 0, -0.6, 12.5, 1.75, { y: 6.5, lados: 8 });
-  p.caja(0.55, 2.5, 0.55, 0, -0.6, MAT.blanco, { y: 21.6 });
-  p.caja(2.5, 0.42, 0.42, 0, -0.6, MAT.blanco, { y: 23.1 });
-  p.esfera(0.42, 0, 24.35, -0.6, MAT.blanco);
-  campanario(p, -4.6, 2.6, 8, 1.25, { y: 6.5, lados: 8 });
-  campanario(p, 4.6, 2.6, 8, 1.25, { y: 6.5, lados: 8 });
+  campanario(p, 0, -0.6, 12.5, 1.75, { y: 6.5, lados: 8, mat: MAT.piedra, remate: MAT.piedra });
+  p.caja(0.7, 3.2, 0.7, 0, -0.6, MAT.blanco, { y: 21.6 });
+  p.caja(3.4, 0.5, 0.5, 0, -0.6, MAT.blanco, { y: 23.6 });
+  p.esfera(0.52, 0, 25.2, -0.6, MAT.blanco);
+  campanario(p, -4.6, 2.6, 8, 1.25, { y: 6.5, lados: 8, mat: MAT.piedra, remate: MAT.piedra });
+  campanario(p, 4.6, 2.6, 8, 1.25, { y: 6.5, lados: 8, mat: MAT.piedra, remate: MAT.piedra });
   p.construir(g);
-  return { nombre: 'Tibidabo', dato: 'El templo expiatorio sobre la sierra de Collserola, al fondo del diorama.', grupo: g, etiqueta: new THREE.Vector3(-52, 47, -70) };
+  return { nombre: 'Tibidabo', dato: 'El templo expiatorio sobre la sierra de Collserola, al fondo del diorama.', grupo: g, etiqueta: new THREE.Vector3(-52, 46, -70) };
 }
 
 function collserola(escena) {
   const g = grupo(escena, -84, -70);
   g.position.y = 12;
   const p = new Piezas();
-  // Mástil ahusado, plataformas y antena. Material: hormigón y acero.
-  p.cilindro(3.2, 4.2, 1.4, 0, 0, MAT.acera, { lados: 18 });
-  p.cilindro(0.65, 2.5, 30, 0, 0, MAT.blanco, { y: 1.4, lados: 14 });
-  p.cilindro(3.5, 3.5, 1.7, 0, 0, MAT.blanco, { y: 21.5, lados: 18 });
-  p.cilindro(3.62, 3.62, 0.55, 0, 0, MAT.cristalOscuro, { y: 22.1, lados: 18 });
-  p.cilindro(2.2, 2.2, 1.2, 0, 0, MAT.blanco, { y: 25.8, lados: 16 });
-  p.cilindro(0.14, 0.3, 8, 0, 0, MAT.hierro, { y: 31.4, lados: 6 });
-  // Tirantes hasta anclajes en la base de la torre.
-  for (let i = 0; i < 6; i++) {
-    const a = (i / 6) * Math.PI * 2;
-    const ax = Math.sin(a) * 7.5;
-    const az = Math.cos(a) * 7.5;
-    p.caja(1.3, 1, 1.3, ax, az, MAT.acera, { y: 0 });
-    p.tubo(0, 20.5, 0, ax, 1, az, 0.09, MAT.hierro);
-  }
+  // Fuste continuo de hormigón con plataformas anulares, sin tirantes.
+  p.cilindro(3.4, 4.4, 1.4, 0, 0, MAT.acera, { lados: 18 });
+  p.cilindro(0.85, 2.1, 30, 0, 0, MAT.piedra, { y: 1.4, lados: 14 });
+  p.cilindro(4.1, 3.4, 1.9, 0, 0, MAT.piedra, { y: 20.8, lados: 18 });
+  p.cilindro(4.18, 4.18, 0.6, 0, 0, MAT.cristalOscuro, { y: 21.5, lados: 18 });
+  p.cilindro(2.7, 2.2, 1.4, 0, 0, MAT.piedra, { y: 25.4, lados: 16 });
+  p.cilindro(2.76, 2.76, 0.45, 0, 0, MAT.cristalOscuro, { y: 26, lados: 16 });
+  p.cilindro(0.14, 0.32, 8, 0, 0, MAT.hierro, { y: 31.4, lados: 6 });
   p.construir(g);
-  return { nombre: 'Torre de Collserola', dato: 'La torre de comunicaciones de Norman Foster, sobre la sierra.', grupo: g, etiqueta: new THREE.Vector3(-84, 54, -70) };
+  return { nombre: 'Torre de Collserola', dato: 'La torre de comunicaciones de Norman Foster, sobre la sierra.', grupo: g, etiqueta: new THREE.Vector3(-84, 52.5, -70) };
 }
 
 function montjuic(escena) {
   const g = grupo(escena, -92, 28);
   g.position.y = 11; // cima de la colina
   const p = new Piezas();
-  // Foso sugerido y murallas con baluartes en las esquinas. Material: piedra.
+  // Talud de piedra que asienta la fortaleza en la ladera, sin flotar.
+  p.caja(22, 2.4, 16.5, 0, 0, MAT.piedraOscura, { y: -2.2 });
+  // Foso sugerido y murallas bajas con baluartes en las esquinas.
   p.caja(20.5, 0.5, 2.2, 0, -8.6, MAT.oscuro);
   p.caja(20.5, 0.5, 2.2, 0, 8.6, MAT.oscuro);
   p.caja(2.2, 0.5, 15, -9.6, 0, MAT.oscuro);
   p.caja(2.2, 0.5, 15, 9.6, 0, MAT.oscuro);
-  p.caja(16, 3.4, 12, 0, 0, MAT.piedraGotica);
-  p.caja(16.8, 0.7, 12.8, 0, 0, MAT.piedraGotica, { y: 3.4 });
+  p.caja(16, 3.4, 12, 0, 0, MAT.piedra);
+  p.caja(16.8, 0.7, 12.8, 0, 0, MAT.piedra, { y: 3.4 });
   for (const [x, z] of [[-8, -6], [8, -6], [-8, 6], [8, 6]]) {
-    p.caja(3.4, 4.4, 3.4, x, z, MAT.piedraGotica, { ry: Math.PI / 4 });
-    p.cono(1.5, 1.6, x, z, MAT.piedraGotica, { y: 4.4, lados: 4 });
+    p.caja(3.6, 4.2, 3.6, x, z, MAT.piedra, { ry: Math.PI / 4 });
+    p.caja(2.6, 0.6, 2.6, x, z, MAT.piedraOscura, { y: 4.2, ry: Math.PI / 4 });
   }
-  // Patio de armas, edificios interiores y torre de homenaje.
+  // Patio de armas y edificios interiores bajos con cubierta de piedra.
   p.caja(11, 0.5, 7.5, 0, 0, MAT.acera, { y: 3.4 });
-  p.caja(8.5, 2.6, 3.4, -1, -3.4, MAT.piedraGotica, { y: 3.9 });
-  cubierta(p, 3.9, 1.3, 8.9, -1, 6.5, -3.4, MAT.tejado);
+  p.caja(8.5, 2.6, 3.4, -1, -3.4, MAT.piedra, { y: 3.9 });
+  cubierta(p, 3.9, 1.2, 8.9, -1, 6.5, -3.4, MAT.piedraOscura);
   ventanas(p, -4.4, 2.4, 4.6, 1, 1, -1.62, 0.75, 1.25);
-  p.cilindro(1.7, 2, 7, 5.6, -3.6, MAT.piedraGotica, { y: 3.4, lados: 12 });
-  p.cilindro(2.05, 2.05, 0.8, 5.6, -3.6, MAT.piedraGotica, { y: 10.4, lados: 12 });
+  p.caja(4.6, 2.2, 3, 4.2, 2.8, MAT.piedra, { y: 3.9 });
+  p.caja(5, 0.5, 3.4, 4.2, 2.8, MAT.piedraOscura, { y: 6.1 });
   p.caja(1.5, 2.4, 0.4, 0, 6.1, MAT.hueco, { y: 0 }); // puerta
   // Mástil y bandera.
   p.cilindro(0.1, 0.14, 7, -3.5, 1.5, MAT.hierro, { y: 3.9, lados: 6 });
-  const bandera = p.caja(2.7, 1.55, 0.12, -2.05, 1.5, MAT.bandera, { y: 9.2 });
-  void bandera;
+  p.caja(2.7, 1.55, 0.12, -2.05, 1.5, MAT.bandera, { y: 9.2 });
   p.construir(g);
-  return { nombre: 'Castillo de Montjuïc', dato: 'La fortaleza sobre la colina, mirando al puerto.', grupo: g, etiqueta: new THREE.Vector3(-92, 26, 28) };
+  return { nombre: 'Castillo de Montjuïc', dato: 'La fortaleza sobre la colina, mirando al puerto.', grupo: g, etiqueta: new THREE.Vector3(-92, 22.5, 28) };
 }
 
 function colon(escena) {
   const g = grupo(escena, -24, 46);
   const p = new Piezas();
+  // Plaza circular en tierra firme sobre el muelle.
+  p.cilindro(6.8, 7.2, 0.5, 0, 0, MAT.acera, { lados: 22 });
   // Basamento escalonado con leones sugeridos en las esquinas. Material: piedra y bronce.
   p.cilindro(4.4, 5, 1.1, 0, 0, MAT.acera, { lados: 18 });
   p.cilindro(3.3, 3.9, 1.5, 0, 0, MAT.piedraClara, { y: 1.1, lados: 8 });
@@ -603,35 +641,46 @@ function colon(escena) {
   p.cilindro(1.55, 1.1, 1.1, 0, 0, MAT.piedraClara, { y: 17.1, lados: 14 }); // capitel
   p.cilindro(1.7, 1.7, 0.55, 0, 0, MAT.piedraClara, { y: 18.2, lados: 14 });
   // Estatua simplificada señalando al mar.
-  p.caja(1.05, 2.9, 1.05, 0, 0, MAT.dorado, { y: 18.75 });
-  p.esfera(0.5, 0, 22.05, 0, MAT.dorado);
-  p.tubo(0.45, 21.1, 0, 2.7, 20.5, 0, 0.24, MAT.dorado);
-  p.tubo(-0.45, 21.1, 0, -1.5, 19.6, 0, 0.24, MAT.dorado);
+  p.caja(1.35, 3.7, 1.35, 0, 0, MAT.dorado, { y: 18.75 });
+  p.esfera(0.62, 0, 22.85, 0, MAT.dorado);
+  p.tubo(0.55, 21.9, 0, 3.4, 21.1, 0, 0.3, MAT.dorado);
+  p.tubo(-0.55, 21.9, 0, -1.9, 20.1, 0, 0.3, MAT.dorado);
   p.construir(g);
-  return { nombre: 'Colón', dato: 'El monumento al final de la Rambla, junto al puerto.', grupo: g, etiqueta: new THREE.Vector3(-24, 25, 46) };
+  return { nombre: 'Colón', dato: 'El monumento al final de la Rambla, junto al puerto.', grupo: g, etiqueta: new THREE.Vector3(-24, 24.5, 46) };
 }
 
-function torreOficinas(p, x, mat, estructura) {
-  // Material: cristal con retícula; la geometría ya marca plantas y montantes.
+function torreOficinas(p, x, mat, estructura, grosor = 0.2) {
+  // Material: cristal con retícula fina; la geometría marca plantas y montantes.
   p.caja(8, 30, 8, x, 0, mat);
-  for (let f = 1; f < 10; f++) {
-    const y = f * 3;
-    p.caja(8.25, 0.32, 8.25, x, 0, estructura, { y });
+  for (let f = 1; f < 20; f++) {
+    const y = f * 1.5;
+    p.caja(8.18, 0.17, 8.18, x, 0, estructura, { y });
   }
-  for (const dx of [-4.08, -1.36, 1.36, 4.08]) {
-    p.caja(0.3, 30, 0.3, x + dx, 4.08, estructura);
-    p.caja(0.3, 30, 0.3, x + dx, -4.08, estructura);
-    p.caja(0.3, 30, 0.3, x - 4.08, dx, estructura);
-    p.caja(0.3, 30, 0.3, x + 4.08, dx, estructura);
+  for (const dx of [-4.06, -2.7, -1.35, 0, 1.35, 2.7, 4.06]) {
+    p.caja(grosor, 30, grosor, x + dx, 4.06, estructura);
+    p.caja(grosor, 30, grosor, x + dx, -4.06, estructura);
+    p.caja(grosor, 30, grosor, x - 4.06, dx, estructura);
+    p.caja(grosor, 30, grosor, x + 4.06, dx, estructura);
   }
 }
 
 function mapfreArts(escena) {
   const g = grupo(escena, 80, 38);
   const p = new Piezas();
-  p.caja(22, 0.8, 12, 0, 0, MAT.acera);
+  // Podio común de las dos torres sobre la Vila Olímpica.
+  p.caja(23, 0.8, 13, 0, 0, MAT.acera);
+  p.caja(21, 1.7, 11, 0, 0, MAT.acera, { y: 0.8 });
+  ventanas(p, -9.5, 9.5, 1.05, 1, 1, 5.56, 1.2, 1.15);
   torreOficinas(p, -6, MAT.cristalOscuro, MAT.hierro);
-  torreOficinas(p, 6, MAT.cristalArts, MAT.blanco);
+  torreOficinas(p, 6, MAT.cristalArts, MAT.blanco, 0.42); // exoesqueleto blanco visible
+  // Diagonales del exoesqueleto de Arts en las caras del mar y de tierra.
+  for (const dz of [-4.15, 4.15]) {
+    for (let tramo = 0; tramo < 3; tramo++) {
+      const y0 = tramo * 10;
+      p.tubo(2.1, y0, dz, 9.9, y0 + 10, dz, 0.17, MAT.blanco);
+      p.tubo(9.9, y0, dz, 2.1, y0 + 10, dz, 0.17, MAT.blanco);
+    }
+  }
   // Coronaciones distintas: Mapfre plana, Arts con estructura metálica abierta.
   p.caja(8.8, 1, 8.8, -6, 0, MAT.oscuro, { y: 30 });
   p.caja(3.4, 1.8, 3.4, -6, 0, MAT.hierro, { y: 31 });
@@ -644,33 +693,46 @@ function mapfreArts(escena) {
   p.tubo(2.2, 30.2, 4, 9.8, 33.6, 4, 0.16, MAT.blanco);
   p.tubo(9.8, 30.2, 4, 2.2, 33.6, 4, 0.16, MAT.blanco);
   p.construir(g);
-  return { nombre: 'Torres Mapfre y Arts', dato: 'Las dos torres de la Vila Olímpica, junto a la playa.', grupo: g, etiqueta: new THREE.Vector3(80, 37, 38) };
+  return { nombre: 'Torres Mapfre y Arts', dato: 'Las dos torres de la Vila Olímpica, junto a la playa.', grupo: g, etiqueta: new THREE.Vector3(80, 35.5, 38) };
 }
 
 function pez(escena) {
-  const g = grupo(escena, 50, 50, -0.4);
+  // En el Port Olímpic, junto a Mapfre y Arts, sobre la playa.
+  const g = grupo(escena, 58, 45.5, -0.35);
   const p = new Piezas();
-  p.caja(16, 0.8, 9, 0, 0, MAT.acera);
-  // Cuerpo curvo con costillas de malla. Material: acero dorado.
-  const cuerpo = new THREE.TorusGeometry(6.5, 1.7, 10, 26, Math.PI * 1.25);
-  const uv = cuerpo.attributes.uv;
-  for (let i = 0; i < uv.count; i++) uv.setXY(i, uv.getX(i) * 10, uv.getY(i) * 2.6);
-  p.add(cuerpo, MAT.cobre, { y: 9.5, rz: 0.5, sx: 1.25, sy: 0.85, sz: 0.55 });
-  for (let i = 0; i <= 10; i++) {
-    const a = 0.5 + (i / 10) * Math.PI * 1.25;
-    const cx = Math.cos(a) * 6.5 * 1.25;
-    const cy = 9.5 + Math.sin(a) * 6.5 * 0.85;
-    p.toro(1.78, 0.13, cx, cy, 0, MAT.hierro, { ry: Math.PI / 2, rz: a, seg: 16 });
+  p.caja(15, 0.7, 7.5, 0, 0, MAT.acera);
+  // Cuerpo arqueado de pez: masa ahusada de malla dorada semitransparente,
+  // cabeza redondeada, cola en abanico y costillas de la malla.
+  for (let i = 0; i <= 7; i++) {
+    const t = i / 7;
+    const x = -5.6 + t * 10.4;
+    const y = 6.4 + Math.sin(t * Math.PI * 0.92) * 3.4;
+    const r = 1.15 + Math.sin(t * Math.PI) * 1.55;
+    p.esfera(r, x, y, 0, MAT.mallaPez, [1.25, 1, 0.42]);
+    p.toro(r * 0.98, 0.07, x, y, 0, MAT.dorado, { ry: Math.PI / 2, seg: 20 });
   }
-  // Apoyos en celosía hasta la plataforma.
-  for (const x of [-4, 4.5]) {
-    p.tubo(x - 1.1, 0.8, -1.4, x, 7.2, 0, 0.3, MAT.hierro);
-    p.tubo(x + 1.1, 0.8, 1.4, x, 7.2, 0, 0.3, MAT.hierro);
-    p.tubo(x - 1.1, 0.8, 1.4, x, 7.2, 0, 0.3, MAT.hierro);
-    p.tubo(x + 1.1, 0.8, -1.4, x, 7.2, 0, 0.3, MAT.hierro);
-  }
-  p.construir(g, { proyectanExtra: [MAT.cobre] });
-  return { nombre: 'Pez de Gehry', dato: 'La escultura dorada del Port Olímpic, de Frank Gehry.', grupo: g, etiqueta: new THREE.Vector3(50, 19, 50) };
+  p.esfera(1.5, -6.6, 6.2, 0, MAT.mallaPez, [1, 1.05, 0.45]); // cabeza
+  p.esfera(0.34, -7.3, 6.9, 0.62, MAT.hierro); // ojo
+  // Cola en abanico vertical.
+  const cola = new THREE.Shape();
+  cola.moveTo(0, 0);
+  cola.quadraticCurveTo(2.6, 2.9, 3.4, 3.6);
+  cola.quadraticCurveTo(2.2, 0.6, 3.4, -2.2);
+  cola.quadraticCurveTo(1.8, -1.4, 0, -0.9);
+  cola.closePath();
+  const geoCola = new THREE.ExtrudeGeometry(cola, { depth: 0.35, bevelEnabled: false, curveSegments: 12 });
+  p.add(geoCola, MAT.mallaPez, { x: 4.6, y: 7.6, z: -0.18, rz: 0.35 });
+  // Aleta dorsal como cresta fina sobre el lomo.
+  const lomo = new THREE.CatmullRomCurve3([
+    new THREE.Vector3(-5.4, 8.6, 0), new THREE.Vector3(-1, 11.6, 0),
+    new THREE.Vector3(3.4, 10.6, 0), new THREE.Vector3(5.4, 8.9, 0),
+  ]);
+  p.add(new THREE.TubeGeometry(lomo, 18, 0.16, 6), MAT.dorado);
+  // Dos apoyos discretos hasta la plataforma.
+  p.tubo(-3.4, 0.7, 0, -2.6, 5.6, 0, 0.3, MAT.hierro);
+  p.tubo(3.2, 0.7, 0, 3.8, 6.4, 0, 0.3, MAT.hierro);
+  p.construir(g, { proyectanExtra: [MAT.mallaPez] });
+  return { nombre: 'Pez de Gehry', dato: 'La escultura dorada del Port Olímpic, de Frank Gehry.', grupo: g, etiqueta: new THREE.Vector3(58, 14, 45.5) };
 }
 
 export function construirHeroes(escena) {
