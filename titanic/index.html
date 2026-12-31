@@ -29,11 +29,11 @@ body{background:var(--papel);color:var(--tinta);
   clip-path:polygon(0 12%,8% 6%,18% 11%,30% 5%,42% 10%,55% 6%,67% 11%,79% 5%,90% 10%,100% 7%,100% 100%,0 100%)}
 .noche{background:var(--noche);color:var(--crema)}
 .noche .mar{background:#13202e}
-.papeleta{background:var(--crema);color:var(--tinta);max-width:560px;
+.papeleta{background:var(--crema);color:var(--tinta);max-width:min(560px,88vw);
   padding:22px 26px;box-shadow:3px 5px 0 #0003;transform:rotate(-.6deg);position:relative;z-index:3}
 .papeleta .kicker{font-family:'Courier New',monospace;font-size:12px;letter-spacing:.14em;
   text-transform:uppercase;color:var(--ocre)}
-.papeleta h1{font-size:clamp(44px,9vw,110px);letter-spacing:.06em;line-height:.95}
+.papeleta h1{font-size:min(84px,12.5vw);letter-spacing:.02em;line-height:.95;white-space:nowrap}
 .papeleta h2{font-size:clamp(28px,4.6vw,52px);line-height:1.05;margin:6px 0 10px}
 .papeleta p{font-size:clamp(16px,1.6vw,20px);line-height:1.55}
 .dato{display:inline-block;background:var(--mostaza);padding:2px 10px;margin-top:14px;
