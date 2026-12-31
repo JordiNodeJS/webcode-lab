@@ -114,7 +114,7 @@ box-shadow:3px 4px 0 rgba(34,28,23,.18);transform:rotate(-1deg)}
 .cap-inicial{display:inline-block;color:var(--oro);text-shadow:2px 2px 0 var(--minio);font-size:1.3em;line-height:.9;margin-right:.1em}
 .aviso-fase{font-family:'Courier Prime','Courier New',monospace;font-size:.7rem;margin:.55rem 0 0;color:var(--ultramar)}
 /* una papeleta cada vez, en la misma zona segura inferior */
-.pap{overflow:hidden;position:absolute;left:4vw;bottom:7svh;z-index:30;width:min(440px,88vw);margin:0;
+.pap{overflow:hidden;position:absolute;left:4vw;bottom:calc(3svh + 4.2rem);z-index:30;width:min(440px,88vw);margin:0;
 background:var(--crema);color:var(--tinta);font-family:'Courier Prime','Courier New',Courier,monospace;
 font-size:.87rem;line-height:1.45;padding:.75rem .9rem;border:1.5px solid var(--tinta);
 box-shadow:3px 3px 0 rgba(34,28,23,.18);
@@ -168,20 +168,22 @@ box-shadow:inset 0 0 0 3px var(--crema),inset 0 0 0 4.5px rgba(34,28,23,.55);pad
 .archivo-pequena .archivo-marco img{height:24svh}
 .archivo-pap figcaption{margin-top:.5rem;font-size:.68rem;line-height:1.4}
 .ficha-pap{border-style:dashed}
-#voz{position:fixed;right:3vw;bottom:3svh;z-index:60;display:flex;gap:.45rem;align-items:center;
+#voz{position:fixed;right:3vw;bottom:3svh;z-index:60;display:flex;gap:.4rem;align-items:center;
+max-width:calc(100vw - 6vw);
 background:var(--crema);border:1.5px solid var(--tinta);box-shadow:3px 3px 0 rgba(34,28,23,.25);
-padding:.45rem .55rem;font-family:'Courier Prime','Courier New',monospace;font-size:.75rem}
+padding:.35rem .45rem;font-family:'Courier Prime','Courier New',monospace;font-size:.75rem}
 #voz button,#voz select{font:inherit;background:var(--pergamino);color:var(--tinta);
-border:1.5px solid var(--tinta);padding:.35rem .55rem;cursor:pointer}
+border:1.5px solid var(--tinta);padding:.28rem .5rem;cursor:pointer}
 #voz button[aria-pressed="true"]{background:var(--oro)}
 #voz-estado{min-width:5.5em;color:var(--ultramar)}
-@media (max-width:900px){#voz{right:2vw;bottom:2svh;font-size:.7rem}#voz-estado{display:none}
+@media (max-width:900px){#voz{right:2vw;bottom:2svh;font-size:.68rem;gap:.3rem;padding:.28rem .35rem;max-width:calc(100vw - 4vw)}
+#voz button,#voz select{padding:.22rem .4rem}#voz select{max-width:42vw}#voz-estado{display:none}
  .archivo-marco img{height:30svh}.archivo-pequena .archivo-marco img{height:22svh}}
 
-footer{padding:3rem 6vw 4rem;font-family:'Courier Prime','Courier New',monospace;font-size:.8rem;line-height:1.6}
+footer{padding:3rem 6vw 7.5rem;font-family:'Courier Prime','Courier New',monospace;font-size:.8rem;line-height:1.6}
 @media (max-width:900px){
  .cartela{top:6svh;max-width:76vw;padding:.6rem .75rem}.cartela h2{font-size:1.42rem}
- .pap{font-size:.78rem;width:88vw;padding:.6rem .7rem;bottom:6.5svh}
+ .pap{font-size:.78rem;width:88vw;padding:.6rem .7rem;bottom:calc(2svh + 3.9rem)}
  .dato,.frase-final{width:92vw}
  .ficha{display:none}.folio{font-size:10svh;top:6svh}
  .ciudad-c0,.ciudad-c5,.ciudad-c8,.ruinas{height:142svh;bottom:-21svh}
@@ -218,7 +220,7 @@ footer{padding:3rem 6vw 4rem;font-family:'Courier Prime','Courier New',monospace
   <div class="vineta"></div><div class="grano"></div>
   <span class="folio" aria-hidden="true">1</span>
   <header class="cartela"><p class="kicker">Capítulo 1</p><h2>El imperio se rompe</h2></header>
-  <p class="pap primera" style="--t:0.0;--s:0.167"><span class="pap-num">Papeleta 1 de 3</span>476: Odoacro depone a Rómulo Augústulo en Rávena. Fecha tradicional del fin de Roma occidental, no un día en que todo se apagara.</p><p class="pap" style="--t:0.167;--s:0.333"><span class="pap-num">Papeleta 2 de 3</span>El oeste se reparte en reinos germánicos. En el este, Bizancio sigue en pie casi mil años más.</p><figure style="--t:0.333;--s:0.5" class="pap archivo-pap"><span class="etiqueta-archivo">Archivo</span><span class="archivo-marco"><img data-archivo="1.1" alt="Sólido de oro de Rómulo Augústulo"></span><figcaption>Sólido de oro de Rómulo Augústulo. Foto: Alan Roche / American Numismatic Society, CC0, vía Wikimedia Commons.</figcaption></figure><p class="pap" style="--t:0.5;--s:0.667"><span class="pap-num">Papeleta 3 de 3</span>Sin la red del imperio, las ciudades encogen y el comercio se repliega a lo cercano.</p><figure style="--t:0.667;--s:0.833" class="pap archivo-pap"><span class="etiqueta-archivo">Archivo</span><span class="archivo-marco"><img data-archivo="1.2" alt="Europa y los reinos germánicos hacia 526"></span><figcaption>Europa y los reinos germánicos hacia 526. Mapa moderno de Bukkia (2009), dominio público, vía Wikimedia Commons.</figcaption></figure><p class="pap dato" style="--t:0.833;--s:2;--dato-t:0.833"><span class="etiqueta-oro">el dato</span>Roma: de cientos de miles en su apogeo (450.000–cerca de 1 millón, siglos I–II) a 30.000–50.000 hacia 550. <i>The Making of Medieval Rome</i> (Cambridge UP, 2021).<svg class="grafico" viewBox="0 0 340 186" role="img" aria-label="Población de Roma: apogeo siglos I a II entre 450.000 y cerca de un millón; hacia 410 más de 500.000; hacia 550 entre 30.000 y 50.000">
+  <p class="pap primera" style="--t:0.0;--s:0.167"><span class="pap-num">Papeleta 1 de 3</span>476: Odoacro depone a Rómulo Augústulo en Rávena. Fecha tradicional del fin de Roma occidental, no un día en que todo se apagara.</p><p class="pap" style="--t:0.167;--s:0.333"><span class="pap-num">Papeleta 2 de 3</span>El oeste se reparte en reinos germánicos. En el este, Bizancio sigue en pie casi mil años más.</p><figure style="--t:0.333;--s:0.5" class="pap archivo-pap"><span class="etiqueta-archivo">Archivo</span><span class="archivo-marco"><img data-archivo="1.1" alt="Sólido de oro de Rómulo Augústulo"></span><figcaption>Sólido de oro de Rómulo Augústulo, siglo V. Foto: Alan Roche / American Numismatic Society, CC0, vía Wikimedia Commons.</figcaption></figure><p class="pap" style="--t:0.5;--s:0.667"><span class="pap-num">Papeleta 3 de 3</span>Sin la red del imperio, las ciudades encogen y el comercio se repliega a lo cercano.</p><figure style="--t:0.667;--s:0.833" class="pap archivo-pap"><span class="etiqueta-archivo">Archivo</span><span class="archivo-marco"><img data-archivo="1.2" alt="Europa y los reinos germánicos hacia 526"></span><figcaption>Europa y los reinos germánicos hacia 526. Mapa moderno de Bukkia (2009), dominio público, vía Wikimedia Commons.</figcaption></figure><p class="pap dato" style="--t:0.833;--s:2;--dato-t:0.833"><span class="etiqueta-oro">el dato</span>Roma: de cientos de miles en su apogeo (450.000–cerca de 1 millón, siglos I–II) a 30.000–50.000 hacia 550. <i>The Making of Medieval Rome</i> (Cambridge UP, 2021).<svg class="grafico" viewBox="0 0 340 186" role="img" aria-label="Población de Roma: apogeo siglos I a II entre 450.000 y cerca de un millón; hacia 410 más de 500.000; hacia 550 entre 30.000 y 50.000">
  <defs><pattern id="trama1" width="5" height="5" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="5" height="5" fill="rgba(179,64,42,.10)"/><line x1="0" y1="0" x2="0" y2="5" stroke="#B3402A" stroke-width="1.6"/></pattern><pattern id="cruce1" width="6" height="6" patternUnits="userSpaceOnUse"><path d="M0 6 L6 0 M0 0 L6 6" stroke="#B3402A" stroke-width=".8" opacity=".55"/></pattern></defs>
  <text class="g-titulo" font-size="12.5" font-weight="700" x="8" y="14">Población de Roma</text>
  <text class="g-etq" font-size="11.5" font-weight="700" x="8" y="34">Apogeo, siglos I–II</text>
@@ -405,6 +407,17 @@ const vozSel=document.getElementById('voz-cap');
 const vozEstado=document.getElementById('voz-estado');
 const audio=new Audio(); audio.preload='none';
 let narracion=false, capSonando=-1, temporizador=null;
+let destinoManual=-1, temporizadorDestino=null, tickSelector=false;
+/* el selector refleja siempre el capitulo visible, suene o no la narracion;
+   tras elegir capitulo a mano no se pisa con los intermedios del scroll suave */
+function reflejarVisible(){
+  actualizarVisible();
+  if(destinoManual>=0){
+    if(capVisible===destinoManual) destinoManual=-1;
+    else return;
+  }
+  vozSel.value=String(capVisible);
+}
 const cargados={};
 function cargarVoz(n){
   if(window.VOZ_EDAD_MEDIA&&window.VOZ_EDAD_MEDIA[n]) return Promise.resolve(window.VOZ_EDAD_MEDIA[n]);
@@ -437,11 +450,14 @@ vozBtn.addEventListener('click',()=>{
     vozBtn.textContent='♪ Narración'; vozBtn.setAttribute('aria-pressed','false');
     vozEstado.textContent='pausa';
   }else{
-    narracion=true; actualizarVisible(); sonar(capVisible);
+    narracion=true; destinoManual=-1; reflejarVisible(); sonar(capVisible);
   }
 });
 vozSel.addEventListener('change',()=>{
   const n=+vozSel.value;
+  destinoManual=n; vozSel.value=String(n);
+  clearTimeout(temporizadorDestino);
+  temporizadorDestino=setTimeout(()=>{destinoManual=-1;reflejarVisible();},6000);
   document.querySelector('.c'+n).scrollIntoView({behavior:reducido?'auto':'smooth'});
   narracion=true; sonar(n);
 });
@@ -451,12 +467,17 @@ audio.addEventListener('ended',()=>{
   narracion=false;
 });
 addEventListener('scroll',()=>{
+  if(!tickSelector){
+    tickSelector=true;
+    requestAnimationFrame(()=>{tickSelector=false;reflejarVisible();});
+  }
   if(!narracion||audio.paused) return;
   clearTimeout(temporizador);
   temporizador=setTimeout(()=>{
     actualizarVisible();
+    if(destinoManual>=0&&capVisible!==destinoManual) return;
     if(narracion&&capVisible!==capSonando) sonar(capVisible);
   },700);
 },{passive:true});
-actualizarVisible();
+reflejarVisible();
 </script></body></html>
