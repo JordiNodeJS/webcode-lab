@@ -32,6 +32,13 @@ Mantén ese `noindex` en cualquier experimento que se publique aquí.
   cámara orbital con límites, etiquetas de cada hito y ficha al tocarlo;
   respeta `prefers-reduced-motion`.
 
+- **03 · Titanic** (`titanic/`): scrolltelling interactivo en español sobre
+  el hundimiento, en estilo Vintage Engraving Collage. Diez escenas fijas
+  movidas por el scroll, recortes generados sobre magenta y recortados a
+  transparente, fotos de archivo de dominio público en duotono con crédito,
+  gráficos SVG animados por scroll y apertura narrada con botón, sin
+  autoplay; respeta `prefers-reduced-motion`.
+
 ## Despliegue
 
 - Repo público de GitHub enlazado a un proyecto de Vercel (`webcode-lab`).
