@@ -60,6 +60,18 @@ Mantén ese `noindex` en cualquier experimento que se publique aquí.
   narración por capítulos con botón, sin autoplay; archivo y voz cargan
   aparte y solo cuando hacen falta. Respeta `prefers-reduced-motion`.
 
+- **05 · Edad Media** (`edad-media/`): scrolltelling interactivo y
+  cinematográfico en español sobre la transición de la Alta a la Plena y
+  Baja Edad Media, «Cuando Europa volvió a llenarse de ciudades», en
+  estilo manuscrito iluminado y collage de pergamino. Diez capítulos con
+  cámara distinta en cada uno, escenas de papel recortado que se mueven
+  con el scroll, gráficos de datos dibujados como miniatura con rangos
+  cuando las fuentes difieren, 16 piezas de archivo de dominio público o
+  licencia libre con pie y crédito en cada cartela, y narración por
+  capítulos con botón, sin autoplay; archivo y voz cargan aparte y solo
+  cuando hacen falta. Lo generado va etiquetado «Recreación». Respeta
+  `prefers-reduced-motion`. Experimento cerrado.
+
 ## Despliegue
 
 - Repo público de GitHub enlazado a un proyecto de Vercel (`webcode-lab`).
